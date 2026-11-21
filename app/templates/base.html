@@ -9,8 +9,28 @@
 <body>
   <header class="navbar">
     <a class="navbar-brand" href="{{ url_for('main.index') }}">Quincy</a>
-    {# Link Login / Sign Up / Log Out ditambahkan di Blok 2. #}
+    <nav class="navbar-actions">
+      {% if g.user %}
+        <span class="navbar-user">{{ g.user.username }}</span>
+        <button type="button" id="logout-button" class="btn btn-secondary">Log Out</button>
+      {% else %}
+        <a class="btn btn-secondary" href="{{ url_for('auth.login') }}">Login</a>
+        <a class="btn btn-primary" href="{{ url_for('auth.signup') }}">Sign Up</a>
+      {% endif %}
+    </nav>
   </header>
+
+  {% if g.user %}
+    <dialog id="logout-dialog" class="dialog" aria-labelledby="logout-title">
+      <h2 id="logout-title">Log Out</h2>
+      <p>Yakin ingin Log Out?</p>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="dialog-actions">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" formmethod="dialog" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Log Out</button>
+      </form>
+    </dialog>
+  {% endif %}
 
   <main class="container">
     {# Pesan status: kategori "success" -> Success!, selain itu -> Failed! #}
@@ -25,5 +45,6 @@
 
     {% block content %}{% endblock %}
   </main>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>

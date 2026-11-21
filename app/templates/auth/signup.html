@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Sign Up · Quincy{% endblock %}
+
+{% block content %}
+<section class="auth">
+  <h1>Sign Up</h1>
+  <p class="muted">Hanya email kampus yang bisa Sign Up. Tanpa akun, kamu tetap bisa membaca sebagai Guest.</p>
+
+  <form method="post" class="form" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" value="{{ username }}"
+           placeholder="3-30 karakter: huruf, angka, atau _" autocomplete="username" required>
+    {% if errors.username %}<p class="field-error">{{ errors.username }}</p>{% endif %}
+
+    <label for="email">Email kampus</label>
+    <input id="email" name="email" type="email" value="{{ email }}"
+           placeholder="123456789012@mhs.uin-antasari.ac.id" autocomplete="email" required>
+    {% if errors.email %}<p class="field-error">{{ errors.email }}</p>{% endif %}
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password"
+           placeholder="Minimal 8 karakter" autocomplete="new-password" required>
+    {% if errors.password %}<p class="field-error">{{ errors.password }}</p>{% endif %}
+
+    <button type="submit" class="btn btn-primary btn-block">{{ 'Retry' if retry else 'Sign Up' }}</button>
+  </form>
+
+  <p class="muted auth-switch">Sudah punya akun?</p>
+  <a class="btn btn-secondary btn-block" href="{{ url_for('auth.login') }}">Login</a>
+</section>
+{% endblock %}

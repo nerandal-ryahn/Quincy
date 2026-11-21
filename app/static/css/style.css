@@ -4,6 +4,7 @@
   --surface: #1f2937;
   --text: #f3f4f6;
   --muted: #9ca3af;
+  --border: #374151;
   --accent: #6ee7d8;
   --success: #34d399;
   --error: #f87171;
@@ -69,4 +70,111 @@ a {
 
 .alert-error {
   border-color: var(--error);
+}
+
+/* Navbar kanan: tombol Login/Sign Up atau username + Log Out */
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.navbar-user {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Tombol (warna mengikuti desain Login) */
+.btn {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.btn-block {
+  display: block;
+  width: 100%;
+  padding: 12px;
+}
+
+/* Form Login / Sign Up */
+.auth {
+  max-width: 420px;
+  margin: 24px auto;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form label {
+  margin-top: 10px;
+  font-weight: 600;
+}
+
+.form input {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.form .btn {
+  margin-top: 18px;
+}
+
+.field-error {
+  margin: 0;
+  color: var(--error);
+  font-size: 0.9rem;
+}
+
+.auth-switch {
+  margin: 24px 0 8px;
+  text-align: center;
+}
+
+/* Dialog konfirmasi (Log Out) */
+.dialog {
+  width: min(360px, calc(100% - 32px));
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.dialog h2 {
+  margin-top: 0;
+}
+
+.dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }

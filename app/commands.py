@@ -1,12 +1,8 @@
-import re
-
 import click
-from flask import current_app
 from werkzeug.security import generate_password_hash
 
+from app.accounts import validate_account
 from app.models import User, UserRole, db
-
-USERNAME_PATTERN = r"^[A-Za-z0-9_]{3,30}$"
 
 
 @click.command("create-admin")
@@ -15,19 +11,13 @@ USERNAME_PATTERN = r"^[A-Za-z0-9_]{3,30}$"
 @click.password_option(prompt="Password", confirmation_prompt="Ulangi password")
 def create_admin(username, email, password):
     """Buat akun Admin (Admin tidak bisa dibuat lewat Sign Up)."""
+    username = username.strip()
     email = email.strip().lower()
 
-    if not re.match(USERNAME_PATTERN, username):
-        raise click.ClickException("Username harus 3-30 karakter: huruf, angka, atau garis bawah.")
-    if not re.match(current_app.config["CAMPUS_EMAIL_PATTERN"], email):
-        raise click.ClickException("Email harus berformat <NIM 12 digit>@mhs.uin-antasari.ac.id.")
-    if not 8 <= len(password) <= 128:
-        raise click.ClickException("Password harus 8-128 karakter.")
-    # Kolom username memakai NOCASE, jadi pencarian ini tidak membedakan huruf besar/kecil.
-    if User.query.filter_by(username=username).first():
-        raise click.ClickException("Username sudah dipakai.")
-    if User.query.filter_by(campus_email=email).first():
-        raise click.ClickException("Email sudah terdaftar.")
+    # Aturannya sama persis dengan Sign Up.
+    errors = validate_account(username, email, password)
+    if errors:
+        raise click.ClickException(" ".join(errors.values()))
 
     admin = User(
         username=username,

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="alert alert-error" role="alert">
+    <strong>Failed!</strong>
+    <p>{{ message }}</p>
+  </div>
+  <a href="{{ url_for('main.index') }}">Kembali ke beranda</a>
+{% endblock %}
