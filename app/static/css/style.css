@@ -1,0 +1,72 @@
+/* Warna diambil dari desain Beranda (docs/design/Beranda_Home.png). */
+:root {
+  --bg: #111827;
+  --surface: #1f2937;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --accent: #6ee7d8;
+  --success: #34d399;
+  --error: #f87171;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--accent);
+}
+
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--surface);
+}
+
+.navbar-brand {
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* Mobile-first: penuh di HP, dibatasi lebarnya di layar besar supaya tetap rapi. */
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.alert {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border-left: 4px solid;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.alert p {
+  margin: 4px 0 0;
+}
+
+.alert-success {
+  border-color: var(--success);
+}
+
+.alert-error {
+  border-color: var(--error);
+}

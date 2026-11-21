@@ -1,0 +1,187 @@
+import enum
+import uuid
+from datetime import datetime, timezone
+
+from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import event
+from sqlalchemy.engine import Engine
+
+db = SQLAlchemy()
+
+
+@event.listens_for(Engine, "connect")
+def enable_sqlite_foreign_keys(dbapi_connection, connection_record):
+    # SQLite mematikan foreign key secara default, padahal Delete berantai butuh ini.
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()
+
+
+def new_id():
+    return str(uuid.uuid4())
+
+
+def utc_now():
+    return datetime.now(timezone.utc)
+
+
+class UserRole(enum.Enum):
+    READER = "READER"
+    UPLOADER = "UPLOADER"
+    ADMIN = "ADMIN"
+
+
+class ReportStatus(enum.Enum):
+    OPEN = "OPEN"
+    RESOLVED = "RESOLVED"
+
+
+class User(db.Model):
+    __tablename__ = "users"
+
+    id = db.Column(db.String(36), primary_key=True, default=new_id)
+    # NOCASE: "Budi" dan "budi" dianggap username yang sama.
+    username = db.Column(db.String(30, collation="NOCASE"), unique=True, nullable=False)
+    campus_email = db.Column(db.String(255), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.Enum(UserRole), nullable=False, default=UserRole.READER)
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+
+    works = db.relationship("Work", back_populates="owner")
+
+
+class Work(db.Model):
+    """Induk abstract. Komik dan ilustrasi disimpan di satu tabel `works`, dibedakan kolom `type`."""
+
+    __tablename__ = "works"
+
+    id = db.Column(db.String(36), primary_key=True, default=new_id)
+    type = db.Column(db.String(20), nullable=False)
+    owner_id = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False, index=True)
+    title = db.Column(db.String(100), nullable=False, index=True)
+    description = db.Column(db.String(1000), nullable=False, default="")
+    published_at = db.Column(db.DateTime, nullable=False, default=utc_now, index=True)
+
+    owner = db.relationship("User", back_populates="works")
+    comments = db.relationship("Comment", back_populates="work", cascade="all, delete-orphan")
+    likes = db.relationship("Like", back_populates="work", cascade="all, delete-orphan")
+    reports = db.relationship("Report", back_populates="work", cascade="all, delete-orphan")
+
+    __mapper_args__ = {"polymorphic_on": "type", "polymorphic_abstract": True}
+
+
+class Comic(Work):
+    # Kolom ini ikut tersimpan di tabel `works`; untuk ilustrasi isinya NULL.
+    cover_url = db.Column(db.String(255))
+
+    chapters = db.relationship(
+        "Chapter",
+        back_populates="comic",
+        cascade="all, delete-orphan",
+        order_by="Chapter.chapter_number",
+    )
+
+    __mapper_args__ = {"polymorphic_identity": "comic"}
+
+
+class Illustration(Work):
+    image = db.relationship(
+        "IllustrationImage",
+        back_populates="illustration",
+        cascade="all, delete-orphan",
+        uselist=False,  # tepat satu gambar, jadi bukan list
+    )
+
+    __mapper_args__ = {"polymorphic_identity": "illustration"}
+
+
+class Chapter(db.Model):
+    __tablename__ = "chapters"
+    __table_args__ = (db.UniqueConstraint("comic_id", "chapter_number"),)
+
+    id = db.Column(db.String(36), primary_key=True, default=new_id)
+    comic_id = db.Column(
+        db.String(36), db.ForeignKey("works.id", ondelete="CASCADE"), nullable=False
+    )
+    chapter_number = db.Column(db.Integer, nullable=False)
+    title = db.Column(db.String(100), nullable=False)
+    published_at = db.Column(db.DateTime, nullable=False, default=utc_now, index=True)
+
+    comic = db.relationship("Comic", back_populates="chapters")
+    images = db.relationship(
+        "ComicImage",
+        back_populates="chapter",
+        cascade="all, delete-orphan",
+        order_by="ComicImage.position",
+    )
+
+
+class ComicImage(db.Model):
+    __tablename__ = "comic_images"
+    __table_args__ = (db.UniqueConstraint("chapter_id", "position"),)
+
+    id = db.Column(db.String(36), primary_key=True, default=new_id)
+    chapter_id = db.Column(
+        db.String(36), db.ForeignKey("chapters.id", ondelete="CASCADE"), nullable=False
+    )
+    file_url = db.Column(db.String(255), nullable=False)
+    position = db.Column(db.Integer, nullable=False)  # urutan baca, mulai dari 1
+
+    chapter = db.relationship("Chapter", back_populates="images")
+
+
+class IllustrationImage(db.Model):
+    __tablename__ = "illustration_images"
+
+    id = db.Column(db.String(36), primary_key=True, default=new_id)
+    illustration_id = db.Column(
+        db.String(36),
+        db.ForeignKey("works.id", ondelete="CASCADE"),
+        unique=True,
+        nullable=False,
+    )
+    file_url = db.Column(db.String(255), nullable=False)
+
+    illustration = db.relationship("Illustration", back_populates="image")
+
+
+class Comment(db.Model):
+    __tablename__ = "comments"
+    __table_args__ = (db.Index("ix_comments_work_created", "work_id", "created_at"),)
+
+    id = db.Column(db.String(36), primary_key=True, default=new_id)
+    work_id = db.Column(db.String(36), db.ForeignKey("works.id", ondelete="CASCADE"), nullable=False)
+    user_id = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False)
+    content = db.Column(db.String(500), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+
+    work = db.relationship("Work", back_populates="comments")
+    user = db.relationship("User")
+
+
+class Like(db.Model):
+    __tablename__ = "likes"
+    # Satu pengguna hanya boleh satu Like per karya.
+    __table_args__ = (db.UniqueConstraint("work_id", "user_id"),)
+
+    id = db.Column(db.String(36), primary_key=True, default=new_id)
+    work_id = db.Column(db.String(36), db.ForeignKey("works.id", ondelete="CASCADE"), nullable=False)
+    user_id = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+
+    work = db.relationship("Work", back_populates="likes")
+
+
+class Report(db.Model):
+    __tablename__ = "reports"
+    __table_args__ = (db.Index("ix_reports_status_created", "status", "created_at"),)
+
+    id = db.Column(db.String(36), primary_key=True, default=new_id)
+    work_id = db.Column(db.String(36), db.ForeignKey("works.id", ondelete="CASCADE"), nullable=False)
+    reporter_id = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False)
+    reason = db.Column(db.String(500), nullable=False)
+    status = db.Column(db.Enum(ReportStatus), nullable=False, default=ReportStatus.OPEN)
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+
+    work = db.relationship("Work", back_populates="reports")
+    reporter = db.relationship("User")
