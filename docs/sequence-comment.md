@@ -1,0 +1,97 @@
+# Sequence Diagram — Comment dan Delete Comment (Increment 1 / MVP)
+
+> Diagram baru. Dibuat dari keputusan pemilik: Comment masuk MVP.
+> Comment menempel ke **karya** (komik atau ilustrasi). Hanya Reader dan Uploader yang bisa Comment.
+> `break` = hentikan alur permintaan saat kondisi gagal terpenuhi.
+
+## 1. Comment pada karya
+
+```mermaid
+sequenceDiagram
+    actor P as Pengguna
+    participant UI as Antarmuka Quincy
+    participant S as Server Quincy
+    participant DB as Basis Data
+
+    P->>UI: Tulis isi Comment pada halaman karya lalu tekan Comment
+    UI->>S: Kirim isi Comment dan karya tujuan
+    S->>S: Validasi sesi login dan isi Comment (tidak kosong, 1-500 karakter)
+
+    break Belum login (Guest)
+        S-->>UI: Kirim status butuh login
+        UI-->>P: Arahkan ke halaman Login
+    end
+    break Isi Comment tidak valid
+        S-->>UI: Kirim rincian kesalahan
+        UI-->>P: Pertahankan isi, tampilkan kesalahan validasi dalam bahasa Indonesia
+    end
+
+    S->>DB: Simpan Comment untuk karya terpilih
+    DB-->>S: Hasil penyimpanan
+
+    break Penyimpanan gagal atau karya sudah tidak ada
+        S-->>UI: Kirim status gagal
+        UI-->>P: Tampilkan Failed! dan penjelasan, pertahankan isi, tawarkan Retry
+    end
+
+    S-->>UI: Comment tersimpan
+    UI-->>P: Tampilkan Comment baru di bagian atas daftar Comment
+```
+
+## 2. Delete comment
+
+```mermaid
+sequenceDiagram
+    actor P as Pengguna
+    participant UI as Antarmuka Quincy
+    participant S as Server Quincy
+    participant DB as Basis Data
+
+    Note over P,UI: Yang boleh menghapus adalah penulis Comment atau Admin
+    P->>UI: Pilih Delete pada sebuah Comment
+    UI-->>P: Tampilkan dialog konfirmasi
+
+    alt Pengguna membatalkan
+        P->>UI: Pilih Cancel
+        UI-->>P: Tutup dialog, Comment tidak berubah
+    else Pengguna mengonfirmasi
+        P->>UI: Pilih Confirm
+        UI->>S: Kirim permintaan hapus Comment
+        S->>DB: Ambil Comment beserta penulisnya
+        DB-->>S: Data Comment dan penulis
+
+        break Comment tidak ditemukan
+            S-->>UI: Kirim status tidak ditemukan
+            UI-->>P: Tampilkan Failed! dan penjelasan Comment sudah tidak ada
+        end
+        break Bukan penulis Comment dan bukan Admin
+            S-->>UI: Kirim status ditolak
+            UI-->>P: Tampilkan Failed! dan penjelasan tidak punya akses
+        end
+
+        S->>DB: Hapus Comment
+        DB-->>S: Hasil penghapusan
+
+        break Penghapusan gagal
+            S-->>UI: Kirim status gagal
+            UI-->>P: Tampilkan Failed! dan penjelasan, Comment tidak terhapus
+        end
+
+        S-->>UI: Comment terhapus
+        UI-->>P: Hapus Comment dari daftar
+    end
+```
+
+## Aturan
+- Comment berupa teks biasa, 1-500 karakter, tanpa balasan, tidak bisa diedit (hanya bisa dihapus).
+- Guest hanya melihat daftar Comment, tidak melihat formulir Comment.
+- Daftar Comment diurutkan dari yang terbaru, 20 per halaman.
+- Penulis boleh menghapus Comment miliknya. Admin boleh menghapus semua Comment.
+- Aksi ringan: tidak ada banner `Success!`. Daftar Comment cukup diperbarui. Kegagalan memakai `Failed!`.
+- Menghapus karya ikut menghapus semua Comment pada karya itu.
+
+## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
+1. Comment menempel ke karya, bukan ke bab.
+2. Tidak ada balasan Comment, Like pada Comment, atau edit Comment.
+3. Admin tidak menulis Comment (hanya menghapus).
+4. Comment tidak bisa di-Report (Report hanya untuk karya).
