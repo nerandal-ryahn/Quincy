@@ -1,8 +1,17 @@
+import io
+from datetime import timedelta
+
 import click
+from PIL import Image, ImageDraw, ImageFont
+from werkzeug.datastructures import FileStorage
 from werkzeug.security import generate_password_hash
 
 from app.accounts import validate_account
-from app.models import User, UserRole, db
+from app.models import (
+    Chapter, Comic, ComicImage, Comment, Illustration, IllustrationImage, Like, Report, User, UserRole,
+    db, utc_now,
+)
+from app.uploads import delete_files, save_image
 
 
 @click.command("create-admin")
@@ -28,3 +37,116 @@ def create_admin(username, email, password):
     db.session.add(admin)
     db.session.commit()
     click.echo(f"Akun Admin '{username}' berhasil dibuat.")
+
+
+# ---------- Data contoh untuk demo ----------
+# NIM sengaja palsu (000000000001 dst), jangan diganti NIM asli.
+DEMO_USERS = {
+    "nara_demo": "000000000001",  # Uploader: punya komik dan ilustrasi
+    "rani_demo": "000000000002",  # Uploader
+    "budi_demo": "000000000003",  # Reader: belum pernah Upload
+}
+# (pemilik, judul, deskripsi, warna sampul, daftar judul bab)
+DEMO_COMICS = [
+    ("nara_demo", "Langit Senja", "Kisah dua sahabat yang menemukan dunia baru di balik kota mereka.",
+     "#2f6f73", ["Awal Perjalanan", "Pertemuan Baru"]),
+    ("nara_demo", "Kota Hujan", "Hujan tidak pernah berhenti di kota kecil ini. Kenapa?",
+     "#3b4f7a", ["Payung Merah"]),
+    ("rani_demo", "Ruang Mimpi", "Setiap malam, Dimas terbangun di ruangan yang sama.",
+     "#6b3f6e", ["Pintu Pertama", "Lorong Biru"]),
+]
+# (pemilik, judul, deskripsi, warna)
+DEMO_ILLUSTRATIONS = [
+    ("nara_demo", "Sudut Kota", "Sketsa sore hari di dekat kampus.", "#8a5a2b"),
+    ("rani_demo", "Taman Sunyi", "", "#2e6b45"),
+    ("rani_demo", "Cahaya Pagi", "Latihan pewarnaan digital.", "#9a7b2f"),
+]
+PAGES_PER_CHAPTER = 3
+
+
+def make_demo_image(text, color, size, folder):
+    """Gambar warna polos bertuliskan teks, disimpan lewat save_image yang sama dengan Upload."""
+    image = Image.new("RGB", size, color)
+    font = ImageFont.load_default(size=size[0] // 14)
+    center = (size[0] // 2, size[1] // 2)
+    ImageDraw.Draw(image).multiline_text(center, text, fill="white", font=font, anchor="mm", align="center")
+    buffer = io.BytesIO()
+    image.save(buffer, "PNG")
+    buffer.seek(0)
+    return save_image(FileStorage(buffer, filename="demo.png"), folder)
+
+
+@click.command("seed-demo")
+@click.password_option(prompt="Password untuk semua akun demo", confirmation_prompt="Ulangi password")
+def seed_demo(password):
+    """Isi data contoh untuk demo: 3 akun dummy, komik, ilustrasi, Like, Comment, dan 1 laporan."""
+    if not 8 <= len(password) <= 128:
+        raise click.ClickException("Password harus 8-128 karakter.")
+    emails = [f"{nim}@mhs.uin-antasari.ac.id" for nim in DEMO_USERS.values()]
+    if User.query.filter(User.campus_email.in_(emails)).first():
+        raise click.ClickException("Data demo sudah ada. Perintah ini hanya boleh dijalankan sekali.")
+
+    saved_files = []
+    try:
+        password_hash = generate_password_hash(password)
+        users = {}
+        for username, nim in DEMO_USERS.items():
+            role = UserRole.READER if username == "budi_demo" else UserRole.UPLOADER
+            users[username] = User(username=username, campus_email=f"{nim}@mhs.uin-antasari.ac.id",
+                                   password_hash=password_hash, role=role)
+            db.session.add(users[username])
+
+        # Waktu terbit dibuat mundur beberapa jam supaya urutan "terbaru dulu" terlihat wajar.
+        hours_ago = 0
+        works = {}
+        for owner, title, description, color, chapter_titles in DEMO_COMICS:
+            cover_url = make_demo_image(title, color, (600, 800), "covers")
+            saved_files.append(cover_url)
+            comic = Comic(owner=users[owner], title=title, description=description, cover_url=cover_url,
+                          published_at=utc_now() - timedelta(hours=hours_ago))
+            for number, chapter_title in enumerate(chapter_titles, start=1):
+                chapter = Chapter(comic=comic, chapter_number=number, title=chapter_title,
+                                  published_at=utc_now() - timedelta(hours=hours_ago))
+                for position in range(1, PAGES_PER_CHAPTER + 1):
+                    text = f"{title}\nBab {number} · halaman {position}/{PAGES_PER_CHAPTER}"
+                    file_url = make_demo_image(text, color, (800, 1200), "chapters")
+                    saved_files.append(file_url)
+                    chapter.images.append(ComicImage(file_url=file_url, position=position))
+                hours_ago += 1
+            works[title] = comic
+            hours_ago += 2
+
+        for owner, title, description, color in DEMO_ILLUSTRATIONS:
+            file_url = make_demo_image(title, color, (800, 1000), "illustrations")
+            saved_files.append(file_url)
+            illustration = Illustration(owner=users[owner], title=title, description=description,
+                                        published_at=utc_now() - timedelta(hours=hours_ago))
+            illustration.image = IllustrationImage(file_url=file_url)
+            works[title] = illustration
+            hours_ago += 3
+
+        db.session.add_all(works.values())
+        db.session.flush()  # id user baru terisi saat flush; Like hanya punya kolom user_id
+
+        for username, title in [("budi_demo", "Langit Senja"), ("rani_demo", "Langit Senja"),
+                                ("budi_demo", "Sudut Kota"), ("nara_demo", "Ruang Mimpi")]:
+            db.session.add(Like(work=works[title], user_id=users[username].id))
+        for username, title, content in [
+            ("budi_demo", "Langit Senja", "Cerita pembukanya menarik! Jadi penasaran dengan bab selanjutnya."),
+            ("rani_demo", "Langit Senja", "Suka banget sama suasana kotanya."),
+            ("budi_demo", "Taman Sunyi", "Warnanya adem, cocok jadi wallpaper."),
+        ]:
+            db.session.add(Comment(work=works[title], user=users[username], content=content))
+        db.session.add(Report(work=works["Kota Hujan"], reporter=users["budi_demo"],
+                              reason="Contoh laporan untuk mencoba halaman Laporan Admin."))
+        db.session.commit()
+    except Exception:
+        # Jangan tinggalkan data setengah jadi atau file yatim.
+        db.session.rollback()
+        delete_files(saved_files)
+        raise
+
+    click.echo(f"Data demo dibuat: {len(DEMO_USERS)} akun, {len(DEMO_COMICS)} komik, "
+               f"{len(DEMO_ILLUSTRATIONS)} ilustrasi.")
+    for username, nim in DEMO_USERS.items():
+        click.echo(f"  {username}: {nim}@mhs.uin-antasari.ac.id")

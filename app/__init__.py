@@ -4,7 +4,7 @@ from flask import Flask, render_template
 from flask_wtf.csrf import CSRFError, CSRFProtect
 
 from app.accounts import load_logged_in_user
-from app.commands import create_admin
+from app.commands import create_admin, seed_demo
 from app.models import db
 from app.routes.admin import bp as admin_bp
 from app.routes.auth import bp as auth_bp
@@ -30,6 +30,9 @@ def create_app(test_config=None):
     # Path relatif ini otomatis diletakkan di folder instance/ oleh Flask-SQLAlchemy.
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///quincy.db"
     app.config["MAX_CONTENT_LENGTH"] = MAX_TOTAL_UPLOAD_SIZE  # Flask menolak request yang lebih besar
+    # Di hosting HTTPS isi SESSION_COOKIE_SECURE=1 di .env: cookie login hanya dikirim lewat HTTPS.
+    # Di laptop (http://127.0.0.1) biarkan kosong, kalau tidak Login tidak akan pernah tersimpan.
+    app.config["SESSION_COOKIE_SECURE"] = os.environ.get("SESSION_COOKIE_SECURE") == "1"
     # Satu-satunya tempat pola email kampus (business-rules.md bagian 1).
     app.config["CAMPUS_EMAIL_PATTERN"] = r"^[0-9]{12}@mhs\.uin-antasari\.ac\.id$"
     if test_config:
@@ -48,6 +51,7 @@ def create_app(test_config=None):
     app.register_blueprint(edit_bp)
     app.register_blueprint(admin_bp)
     app.cli.add_command(create_admin)
+    app.cli.add_command(seed_demo)
 
     @app.errorhandler(403)
     def forbidden(error):
