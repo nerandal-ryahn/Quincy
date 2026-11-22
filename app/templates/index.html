@@ -1,7 +1,40 @@
 {% extends "base.html" %}
+{% from "_cards.html" import comic_card, chapter_card, illustration_card %}
 
 {% block content %}
   <h1>Temukan cerita baru</h1>
   <p class="muted">Komik dan ilustrasi pilihan untukmu.</p>
-  <p class="muted">Belum ada karya.</p>
+
+  <section class="home-section">
+    <h2>Komik Baru</h2>
+    {% if latest_comics %}
+      <div class="card-grid">
+        {% for comic in latest_comics %}{{ comic_card(comic) }}{% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Belum ada komik.</p>
+    {% endif %}
+  </section>
+
+  <section class="home-section">
+    <h2>Bab Baru</h2>
+    {% if latest_chapters %}
+      <div class="card-grid">
+        {% for chapter in latest_chapters %}{{ chapter_card(chapter) }}{% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Belum ada bab.</p>
+    {% endif %}
+  </section>
+
+  <section class="home-section">
+    <h2>Ilustrasi Terbaru</h2>
+    {% if latest_illustrations %}
+      <div class="card-grid">
+        {% for illustration in latest_illustrations %}{{ illustration_card(illustration) }}{% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Belum ada ilustrasi.</p>
+    {% endif %}
+  </section>
 {% endblock %}

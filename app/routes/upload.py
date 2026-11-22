@@ -58,8 +58,7 @@ def comic():
         return jsonify(message=SAVE_FAILED_MESSAGE), 500
 
     flash(f'Komik "{new_comic.title}" berhasil diunggah.', "success")
-    # TODO Blok 5: arahkan ke halaman detail komik.
-    return jsonify(redirect=url_for("main.index"))
+    return jsonify(redirect=url_for("read.comic_detail", comic_id=new_comic.id))
 
 
 @bp.route("/illustration", methods=["GET", "POST"])
@@ -87,8 +86,7 @@ def illustration():
         return jsonify(message=SAVE_FAILED_MESSAGE), 500
 
     flash(f'Ilustrasi "{new_illustration.title}" berhasil diunggah.', "success")
-    # TODO Blok 5: arahkan ke halaman ilustrasi.
-    return jsonify(redirect=url_for("main.index"))
+    return jsonify(redirect=url_for("read.illustration_detail", illustration_id=new_illustration.id))
 
 
 @bp.route("/chapter", methods=["GET", "POST"])
@@ -122,8 +120,7 @@ def chapter():
         return jsonify(message=SAVE_FAILED_MESSAGE), 500
 
     flash(f'Bab {new_chapter.chapter_number} "{new_chapter.title}" berhasil diunggah.', "success")
-    # TODO Blok 5: arahkan ke halaman detail komik.
-    return jsonify(redirect=url_for("main.index"))
+    return jsonify(redirect=url_for("read.comic_detail", comic_id=target_comic.id))
 
 
 # ---------- Bantuan: ambil data dan validasi ----------

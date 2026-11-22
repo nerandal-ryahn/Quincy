@@ -8,6 +8,7 @@ from app.commands import create_admin
 from app.models import db
 from app.routes.auth import bp as auth_bp
 from app.routes.main import bp as main_bp
+from app.routes.read import bp as read_bp
 from app.routes.upload import bp as upload_bp
 from app.uploads import MAX_TOTAL_UPLOAD_SIZE
 
@@ -38,12 +39,18 @@ def create_app(test_config=None):
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(read_bp)
     app.register_blueprint(upload_bp)
     app.cli.add_command(create_admin)
 
     @app.errorhandler(403)
     def forbidden(error):
         return render_template("error.html", message="Kamu tidak punya akses ke halaman ini."), 403
+
+    @app.errorhandler(404)
+    def not_found(error):
+        message = "Halaman yang kamu cari tidak ditemukan. Mungkin karyanya sudah dihapus."
+        return render_template("error.html", message=message), 404
 
     @app.errorhandler(CSRFError)
     def csrf_failed(error):

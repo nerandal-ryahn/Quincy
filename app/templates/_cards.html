@@ -1,0 +1,27 @@
+{# Kartu karya. Dipakai di beranda (dan nanti di halaman Search). #}
+{# alt="" karena judul sudah tertulis di bawah gambar; pembaca layar tidak perlu mendengarnya dua kali. #}
+
+{% macro comic_card(comic) %}
+  <a class="card" href="{{ url_for('read.comic_detail', comic_id=comic.id) }}">
+    <img class="card-image" src="{{ url_for('static', filename=comic.cover_url) }}" alt="" loading="lazy">
+    <span class="card-title">{{ comic.title }}</span>
+    <span class="card-meta">{{ comic.chapters | length }} bab</span>
+  </a>
+{% endmacro %}
+
+{% macro chapter_card(chapter) %}
+  <a class="card" href="{{ url_for('read.read_chapter', comic_id=chapter.comic_id, chapter_number=chapter.chapter_number) }}">
+    <img class="card-image" src="{{ url_for('static', filename=chapter.comic.cover_url) }}" alt="" loading="lazy">
+    <span class="card-title">{{ chapter.comic.title }}</span>
+    <span class="card-meta">Bab {{ chapter.chapter_number }}</span>
+  </a>
+{% endmacro %}
+
+{% macro illustration_card(illustration) %}
+  <a class="card" href="{{ url_for('read.illustration_detail', illustration_id=illustration.id) }}">
+    {# Thumbnail ilustrasi = gambar ilustrasinya sendiri. #}
+    <img class="card-image" src="{{ url_for('static', filename=illustration.image.file_url) }}" alt="" loading="lazy">
+    <span class="card-title">{{ illustration.title }}</span>
+    <span class="card-meta">Ilustrasi</span>
+  </a>
+{% endmacro %}

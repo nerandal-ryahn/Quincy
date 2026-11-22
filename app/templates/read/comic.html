@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}{{ comic.title }} · Quincy{% endblock %}
+
+{% block content %}
+  <section class="work-header">
+    <img class="work-cover" src="{{ url_for('static', filename=comic.cover_url) }}" alt="Sampul {{ comic.title }}">
+    <div class="work-info">
+      <h1>{{ comic.title }}</h1>
+      <p class="muted">oleh {{ comic.owner.username }}</p>
+      {# Hanya pemilik komik yang bisa menambah bab (business-rules.md bagian 2). #}
+      {% if g.user and g.user.id == comic.owner_id %}
+        <a class="btn btn-secondary" href="{{ url_for('upload.chapter', comic=comic.id) }}">Upload bab lanjutan</a>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if comic.description %}
+    <section class="work-section">
+      <h2>Tentang cerita</h2>
+      <p class="work-description">{{ comic.description }}</p>
+    </section>
+  {% endif %}
+
+  <section class="work-section">
+    <h2>Daftar Bab</h2>
+    <p class="accent">{{ comic.chapters | length }} bab tersedia</p>
+    <ol class="chapter-list">
+      {% for chapter in comic.chapters %}
+        <li>
+          <a class="chapter-link" href="{{ url_for('read.read_chapter', comic_id=comic.id, chapter_number=chapter.chapter_number) }}">
+            <span>
+              <strong>Bab {{ chapter.chapter_number }}</strong>
+              <span class="muted">{{ chapter.title }}</span>
+            </span>
+            <span aria-hidden="true">›</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endblock %}

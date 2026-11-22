@@ -246,6 +246,158 @@ a {
   cursor: wait;
 }
 
+.accent {
+  color: var(--accent);
+}
+
+/* Beranda: kartu karya 3 kolom di HP (sesuai desain), 6 kolom di layar lebar */
+.home-section {
+  margin-top: 28px;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .card-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.card-image {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.card-title {
+  margin-top: 6px;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-meta {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Detail komik dan ilustrasi */
+.work-header {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.work-cover {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.work-info h1 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.work-section {
+  margin-top: 24px;
+}
+
+.work-section h2 {
+  margin-bottom: 4px;
+}
+
+/* pre-line: baris baru yang diketik uploader di deskripsi tetap tampil */
+.work-description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.chapter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chapter-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.chapter-link strong,
+.chapter-link .muted {
+  display: block;
+}
+
+.illustration-image {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+}
+
+/* Baca bab: gambar disusun ke bawah tanpa jarak, seperti webtoon */
+.chapter-heading {
+  margin-bottom: 4px;
+  font-size: 1.25rem;
+}
+
+.chapter-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.chapter-nav .btn {
+  min-width: 44px;
+}
+
+.chapter-nav-title {
+  color: var(--text);
+}
+
+.btn.is-disabled {
+  opacity: 0.4;
+}
+
+.chapter-images img {
+  display: block;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
 /* Dialog konfirmasi (Log Out) */
 .dialog {
   width: min(360px, calc(100% - 32px));

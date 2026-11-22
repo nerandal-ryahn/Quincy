@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}{{ illustration.title }} · Quincy{% endblock %}
+
+{% block content %}
+  <h1>{{ illustration.title }}</h1>
+  <p class="muted">oleh {{ illustration.owner.username }}</p>
+
+  <img class="illustration-image" src="{{ url_for('static', filename=illustration.image.file_url) }}"
+       alt="{{ illustration.title }}">
+
+  {% if illustration.description %}
+    <section class="work-section">
+      <h2>Tentang ilustrasi</h2>
+      <p class="work-description">{{ illustration.description }}</p>
+    </section>
+  {% endif %}
+{% endblock %}

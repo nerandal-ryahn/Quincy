@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Bab {{ chapter.chapter_number }} · {{ comic.title }} · Quincy{% endblock %}
+
+{# Navigasi bab dipakai di atas dan di bawah gambar, jadi ditulis sekali sebagai macro. #}
+{% macro chapter_nav() %}
+  <nav class="chapter-nav" aria-label="Navigasi bab">
+    {% if previous_chapter %}
+      <a class="btn btn-secondary" href="{{ url_for('read.read_chapter', comic_id=comic.id, chapter_number=previous_chapter.chapter_number) }}"
+         aria-label="Bab sebelumnya: Bab {{ previous_chapter.chapter_number }}">‹</a>
+    {% else %}
+      <span class="btn btn-secondary is-disabled" aria-hidden="true">‹</span>
+    {% endif %}
+    <a class="chapter-nav-title" href="{{ url_for('read.comic_detail', comic_id=comic.id) }}">Daftar bab</a>
+    {% if next_chapter %}
+      <a class="btn btn-secondary" href="{{ url_for('read.read_chapter', comic_id=comic.id, chapter_number=next_chapter.chapter_number) }}"
+         aria-label="Bab berikutnya: Bab {{ next_chapter.chapter_number }}">›</a>
+    {% else %}
+      <span class="btn btn-secondary is-disabled" aria-hidden="true">›</span>
+    {% endif %}
+  </nav>
+{% endmacro %}
+
+{% block content %}
+  <h1 class="chapter-heading">Bab {{ chapter.chapter_number }} · {{ chapter.title }}</h1>
+  <p class="muted">
+    <a href="{{ url_for('read.comic_detail', comic_id=comic.id) }}">{{ comic.title }}</a> · oleh {{ comic.owner.username }}
+  </p>
+
+  {{ chapter_nav() }}
+
+  {# Gambar ditampilkan berurutan menurut position, dibaca dengan scroll ke bawah. #}
+  <div class="chapter-images">
+    {% for image in chapter.images %}
+      <img src="{{ url_for('static', filename=image.file_url) }}" alt="Halaman {{ image.position }}"
+           {{ 'loading=lazy' if not loop.first }}>
+    {% endfor %}
+  </div>
+
+  {{ chapter_nav() }}
+{% endblock %}
