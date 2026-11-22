@@ -5,6 +5,7 @@
 {% block content %}
   <h1>{{ work.title }}</h1>
   <p class="muted">oleh {{ work.owner.username }}</p>
+  {% include "read/_edit_button.html" %}
 
   <img class="illustration-image" src="{{ url_for('static', filename=work.image.file_url) }}"
        alt="{{ work.title }}">

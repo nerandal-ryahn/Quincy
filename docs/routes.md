@@ -46,7 +46,8 @@ Guest yang membuka URL Upload diarahkan ke `/login?next=...`.
 
 | Method | URL | Aksi | Akses | Diagram |
 |---|---|---|---|---|
-| GET, POST | `/works/<id>/edit` | Formulir dan simpan Edit karya | pemilik karya (U), A | `sequence-edit.md` |
+| GET, POST | `/works/<id>/edit` | Formulir dan simpan Edit karya (judul, deskripsi, sampul atau gambar ilustrasi) + daftar bab untuk diedit | pemilik karya (U), A | `sequence-edit.md` |
+| GET, POST | `/works/<id>/chapters/<n>/edit` | Edit satu bab komik: judul bab, ganti/susun ulang/tambah/hapus gambar (1-20). Keputusan pemilik: Edit komik dibagi 2 halaman | pemilik karya (U), A | `sequence-edit.md` |
 | POST | `/works/<id>/delete` | Delete karya (dengan dialog konfirmasi di antarmuka) | pemilik karya (U), A | `sequence-delete.md` |
 
 ## Admin

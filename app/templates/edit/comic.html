@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ work.title }} · Quincy{% endblock %}
+
+{% block content %}
+<section class="upload">
+  <h1>Edit komik</h1>
+  {% include "upload/_status.html" %}
+
+  <form id="upload-form" class="form" method="post" action="{{ url_for('edit.edit_work', work_id=work.id) }}"
+        enctype="multipart/form-data" data-max-total="{{ max_total }}"
+        data-network-error="Perubahan gagal disimpan karena jaringan tidak stabil. Coba lagi." novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="title">Judul komik</label>
+    <input id="title" name="title" type="text" maxlength="100" required value="{{ work.title }}">
+    <p class="field-error" data-error-for="title" hidden></p>
+
+    <label for="description">Deskripsi (boleh kosong)</label>
+    <textarea id="description" name="description" rows="4" maxlength="1000">{{ work.description }}</textarea>
+    <p class="field-error" data-error-for="description" hidden></p>
+
+    <label for="cover">Ganti sampul (boleh kosong)</label>
+    <img class="edit-preview" src="{{ url_for('static', filename=work.cover_url) }}" alt="Sampul sekarang">
+    <p class="hint">Biarkan kosong kalau sampul tidak diganti. PNG, JPG, atau JPEG, maksimal 2 MB.</p>
+    <input id="cover" name="cover" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+    <p class="field-error" data-error-for="cover" hidden></p>
+
+    <button type="submit" id="submit-button" class="btn btn-primary btn-block">Save</button>
+  </form>
+
+  <h2 class="form-section">Edit bab</h2>
+  <p class="hint">Judul dan gambar bab diedit per bab.</p>
+  <ol class="chapter-list">
+    {% for chapter in work.chapters %}
+      <li>
+        <a class="chapter-link" href="{{ url_for('edit.edit_chapter', work_id=work.id, chapter_number=chapter.chapter_number) }}">
+          <span>
+            <strong>Bab {{ chapter.chapter_number }}</strong>
+            <span class="muted">{{ chapter.title }}</span>
+          </span>
+          <span>Edit ›</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ol>
+
+  <p class="auth-switch"><a href="{{ work_url(work) }}">Cancel</a></p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

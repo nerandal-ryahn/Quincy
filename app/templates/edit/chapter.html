@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Bab {{ chapter.chapter_number }} · {{ comic.title }} · Quincy{% endblock %}
+
+{% block content %}
+<section class="upload">
+  <h1>Edit Bab {{ chapter.chapter_number }}</h1>
+  <p class="muted">{{ comic.title }}</p>
+  {% include "upload/_status.html" %}
+
+  <form id="upload-form" class="form" method="post"
+        action="{{ url_for('edit.edit_chapter', work_id=comic.id, chapter_number=chapter.chapter_number) }}"
+        enctype="multipart/form-data" data-max-total="{{ max_total }}"
+        data-network-error="Perubahan gagal disimpan karena jaringan tidak stabil. Coba lagi." novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% include "upload/_chapter_fields.html" %}
+    <button type="submit" id="submit-button" class="btn btn-primary btn-block">Save</button>
+  </form>
+
+  <p class="auth-switch"><a href="{{ url_for('edit.edit_work', work_id=comic.id) }}">Cancel</a></p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

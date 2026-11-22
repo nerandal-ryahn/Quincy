@@ -7,6 +7,7 @@ from app.accounts import load_logged_in_user
 from app.commands import create_admin
 from app.models import db
 from app.routes.auth import bp as auth_bp
+from app.routes.edit import bp as edit_bp
 from app.routes.interactions import bp as interactions_bp
 from app.routes.main import bp as main_bp
 from app.routes.read import bp as read_bp
@@ -43,6 +44,7 @@ def create_app(test_config=None):
     app.register_blueprint(read_bp)
     app.register_blueprint(upload_bp)
     app.register_blueprint(interactions_bp)
+    app.register_blueprint(edit_bp)
     app.cli.add_command(create_admin)
 
     @app.errorhandler(403)

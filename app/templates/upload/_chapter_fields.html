@@ -1,13 +1,16 @@
-{# Judul bab + 1-20 gambar yang bisa diurutkan. Dipakai form komik baru dan bab lanjutan. #}
+{# Judul bab + 1-20 gambar yang bisa diurutkan. Dipakai form komik baru, bab lanjutan, dan Edit bab. #}
+{# Saat Edit, `chapter` dan `existing_images` terisi; saat Upload keduanya tidak ada. #}
 <label for="chapter_title">Judul bab</label>
-<input id="chapter_title" name="chapter_title" type="text" maxlength="100" required>
+<input id="chapter_title" name="chapter_title" type="text" maxlength="100" required
+       value="{{ chapter.title if chapter else '' }}">
 <p class="field-error" data-error-for="chapter_title" hidden></p>
 
-<label for="images">Gambar bab</label>
+<label for="images">{{ 'Tambah gambar bab' if chapter else 'Gambar bab' }}</label>
 <p class="hint">
-  Pilih 1-20 gambar sekaligus (PNG, JPG, atau JPEG, maksimal 5 MB per gambar, total maksimal 40 MB).
-  Atur urutannya dengan tombol ▲ ▼.
+  Bab berisi 1-20 gambar (PNG, JPG, atau JPEG, maksimal 5 MB per gambar, total maksimal 40 MB).
+  Atur urutannya dengan tombol ▲ ▼, buang gambar dengan tombol ✕.
 </p>
-<input id="images" name="images" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" multiple required>
+<input id="images" name="images" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" multiple>
 <p class="field-error" data-error-for="images" hidden></p>
-<ol id="image-list" class="image-list"></ol>
+{# tojson aman di dalam atribut: tanda kutip dan < > di-escape. upload.js membaca daftar ini. #}
+<ol id="image-list" class="image-list" data-existing='{{ (existing_images or []) | tojson }}'></ol>

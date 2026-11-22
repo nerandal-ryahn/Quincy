@@ -1,4 +1,4 @@
-// Form Upload dikirim lewat fetch (tanpa reload halaman), supaya file yang sudah dipilih
+// Form Upload dan Edit dikirim lewat fetch (tanpa reload halaman), supaya file yang sudah dipilih
 // tidak hilang saat gagal dan tombol Retry bisa mengirim ulang isian yang sama.
 
 const form = document.getElementById("upload-form");
@@ -8,42 +8,70 @@ const statusBox = document.getElementById("upload-status");
 const statusMessage = document.getElementById("upload-status-message");
 const retryButton = document.getElementById("retry-button");
 const submitButton = document.getElementById("submit-button");
+const submitLabel = submitButton.textContent; // "Upload" atau "Save"
 const maxTotalSize = Number(form.dataset.maxTotal);
+const networkError =
+  form.dataset.networkError || "Karya gagal diunggah karena jaringan tidak stabil. Coba lagi.";
 
 // Gambar bab dalam urutan yang diatur uploader. Urutan ini yang dikirim ke server.
+// Isinya { file } untuk gambar baru, atau { id, url } untuk gambar yang sudah tersimpan (form Edit bab).
 let images = [];
 
 // Form ilustrasi tidak punya input gambar bab, jadi bagian urutan gambar dilewati.
 if (imageInput) {
+  images = JSON.parse(imageList.dataset.existing || "[]");
+  renderImageList();
+
   imageInput.addEventListener("change", () => {
-    images = Array.from(imageInput.files);
+    // Gambar yang baru dipilih ditambahkan ke akhir daftar, tidak mengganti daftar.
+    Array.from(imageInput.files).forEach((file) => images.push({ file }));
+    imageInput.value = ""; // supaya file yang sama bisa dipilih lagi setelah dibuang
     renderImageList();
   });
 }
 
 function renderImageList() {
   imageList.innerHTML = "";
-  images.forEach((file, index) => {
+  images.forEach((image, index) => {
     const item = document.createElement("li");
     item.className = "image-item";
 
     const preview = document.createElement("img");
-    preview.src = URL.createObjectURL(file);
     preview.alt = "";
-    preview.onload = () => URL.revokeObjectURL(preview.src); // bebaskan memori setelah tampil
+    if (image.file) {
+      preview.src = URL.createObjectURL(image.file);
+      preview.onload = () => URL.revokeObjectURL(preview.src); // bebaskan memori setelah tampil
+    } else {
+      preview.src = image.url;
+    }
 
     const name = document.createElement("span");
     name.className = "image-name";
-    name.textContent = `${index + 1}. ${file.name}`; // textContent: nama file tidak dianggap HTML
+    // textContent: nama file tidak dianggap HTML
+    name.textContent = `${index + 1}. ${image.file ? image.file.name : "Gambar tersimpan"}`;
 
     item.append(
       preview,
       name,
       makeMoveButton("▲", "Geser ke atas", index, -1),
       makeMoveButton("▼", "Geser ke bawah", index, 1),
+      makeRemoveButton(index),
     );
     imageList.append(item);
   });
+}
+
+function makeRemoveButton(index) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-secondary";
+  button.textContent = "✕";
+  button.setAttribute("aria-label", `Delete gambar ${index + 1}`);
+  button.addEventListener("click", () => {
+    images.splice(index, 1);
+    renderImageList();
+  });
+  return button;
 }
 
 function makeMoveButton(symbol, label, index, step) {
@@ -74,8 +102,16 @@ async function sendForm() {
   const data = new FormData(form);
   if (imageInput) {
     // Ganti urutan pilihan asli dengan urutan yang sudah diatur uploader.
+    // "order" menyebut susunan akhir: ID gambar lama, atau "new" untuk file baru berikutnya.
     data.delete("images");
-    images.forEach((file) => data.append("images", file));
+    images.forEach((image) => {
+      if (image.file) {
+        data.append("images", image.file);
+        data.append("order", "new");
+      } else {
+        data.append("order", image.id);
+      }
+    });
   }
 
   // Dicek di sini juga, karena server bisa memutus koneksi sebelum sempat membalas file yang terlalu besar.
@@ -94,7 +130,7 @@ async function sendForm() {
     response = await fetch(form.action, { method: "POST", body: data });
   } catch {
     setBusy(false);
-    showFailed("Karya gagal diunggah karena jaringan tidak stabil. Coba lagi.", true);
+    showFailed(networkError, true);
     return;
   }
 
@@ -109,7 +145,7 @@ async function sendForm() {
     showFieldErrors(result.errors);
     showFailed("Periksa kembali isian yang ditandai.", false);
   } else {
-    showFailed(result.message || "Karya gagal diunggah. Muat ulang halaman lalu coba lagi.", true);
+    showFailed(result.message || "Gagal mengirim. Muat ulang halaman lalu coba lagi.", true);
   }
 }
 
@@ -140,5 +176,5 @@ function clearMessages() {
 function setBusy(isBusy) {
   submitButton.disabled = isBusy;
   retryButton.disabled = isBusy;
-  submitButton.textContent = isBusy ? "Mengunggah..." : "Upload";
+  submitButton.textContent = isBusy ? "Mengirim..." : submitLabel;
 }
