@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_cards.html" import comic_card, illustration_card %}
+
+{% block title %}Search · Quincy{% endblock %}
+
+{% block content %}
+  {# method="get": kata kunci masuk ke URL, jadi hasil pencarian bisa di-refresh atau dibagikan. #}
+  <form class="search-form" method="get" action="{{ url_for('main.search') }}" role="search">
+    <input type="search" name="q" value="{{ keyword }}" maxlength="100"
+           placeholder="Cari komik atau ilustrasi" aria-label="Kata kunci">
+    <input type="hidden" name="type" value="{{ work_type }}">
+    <button type="submit" class="btn btn-primary">Search</button>
+  </form>
+
+  <div class="catalog-header">
+    <h1>{{ 'Hasil pencarian' if keyword else 'Jelajahi katalog' }}</h1>
+    <span class="accent">{{ results.total }} karya</span>
+  </div>
+
+  <nav class="filter-list" aria-label="Filter jenis karya">
+    {% for value, label in [('all', 'Semua'), ('comic', 'Komik'), ('illustration', 'Ilustrasi')] %}
+      <a class="filter{{ ' is-active' if value == work_type }}"
+         href="{{ url_for('main.search', q=keyword or None, type=value) }}"
+         {% if value == work_type %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if results.items %}
+    <div class="card-grid">
+      {% for work in results.items %}
+        {{ comic_card(work) if work.type == 'comic' else illustration_card(work) }}
+      {% endfor %}
+    </div>
+
+    {% if results.pages > 1 %}
+      <nav class="pagination" aria-label="Halaman hasil">
+        {% if results.has_prev %}
+          <a class="btn btn-secondary" href="{{ url_for('main.search', q=keyword or None, type=work_type, page=results.prev_num) }}">‹ Sebelumnya</a>
+        {% else %}
+          <span class="btn btn-secondary is-disabled" aria-hidden="true">‹ Sebelumnya</span>
+        {% endif %}
+        <span class="muted">Halaman {{ results.page }} dari {{ results.pages }}</span>
+        {% if results.has_next %}
+          <a class="btn btn-secondary" href="{{ url_for('main.search', q=keyword or None, type=work_type, page=results.next_num) }}">Berikutnya ›</a>
+        {% else %}
+          <span class="btn btn-secondary is-disabled" aria-hidden="true">Berikutnya ›</span>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% elif keyword %}
+    <p class="muted">Tidak ada karya dengan judul "{{ keyword }}". Coba kata kunci lain yang lebih pendek, atau pilih filter Semua.</p>
+  {% elif results.page > 1 %}
+    <p class="muted">Halaman ini kosong. <a href="{{ url_for('main.search', type=work_type) }}">Kembali ke halaman pertama</a>.</p>
+  {% else %}
+    <p class="muted">Belum ada karya.</p>
+  {% endif %}
+{% endblock %}

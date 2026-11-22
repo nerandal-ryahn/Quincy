@@ -6,7 +6,10 @@
   <p class="muted">Komik dan ilustrasi pilihan untukmu.</p>
 
   <section class="home-section">
-    <h2>Komik Baru</h2>
+    <div class="section-header">
+      <h2>Komik Baru</h2>
+      <a href="{{ url_for('main.search', type='comic') }}">Lihat semua</a>
+    </div>
     {% if latest_comics %}
       <div class="card-grid">
         {% for comic in latest_comics %}{{ comic_card(comic) }}{% endfor %}
@@ -28,7 +31,10 @@
   </section>
 
   <section class="home-section">
-    <h2>Ilustrasi Terbaru</h2>
+    <div class="section-header">
+      <h2>Ilustrasi Terbaru</h2>
+      <a href="{{ url_for('main.search', type='illustration') }}">Lihat semua</a>
+    </div>
     {% if latest_illustrations %}
       <div class="card-grid">
         {% for illustration in latest_illustrations %}{{ illustration_card(illustration) }}{% endfor %}

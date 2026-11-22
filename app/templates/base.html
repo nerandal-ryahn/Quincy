@@ -10,6 +10,8 @@
   <header class="navbar">
     <a class="navbar-brand" href="{{ url_for('main.index') }}">Quincy</a>
     <nav class="navbar-actions">
+      {# Semua peran boleh Search; kotak ketiknya ada di halaman Search (sesuai desain). #}
+      <a class="btn btn-secondary" href="{{ url_for('main.search') }}">Search</a>
       {% if g.user %}
         {% if g.user.role.name != 'ADMIN' %}
           <a class="btn btn-primary" href="{{ url_for('upload.index') }}">Upload</a>

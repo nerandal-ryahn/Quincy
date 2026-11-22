@@ -1,11 +1,11 @@
-{# Kartu karya. Dipakai di beranda (dan nanti di halaman Search). #}
+{# Kartu karya. Dipakai di beranda dan halaman Search. #}
 {# alt="" karena judul sudah tertulis di bawah gambar; pembaca layar tidak perlu mendengarnya dua kali. #}
 
 {% macro comic_card(comic) %}
   <a class="card" href="{{ url_for('read.comic_detail', comic_id=comic.id) }}">
     <img class="card-image" src="{{ url_for('static', filename=comic.cover_url) }}" alt="" loading="lazy">
     <span class="card-title">{{ comic.title }}</span>
-    <span class="card-meta">{{ comic.chapters | length }} bab</span>
+    <span class="card-meta">Komik · {{ comic.chapters | length }} bab</span>
   </a>
 {% endmacro %}
 
