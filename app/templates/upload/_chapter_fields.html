@@ -1,0 +1,13 @@
+{# Judul bab + 1-20 gambar yang bisa diurutkan. Dipakai form komik baru dan bab lanjutan. #}
+<label for="chapter_title">Judul bab</label>
+<input id="chapter_title" name="chapter_title" type="text" maxlength="100" required>
+<p class="field-error" data-error-for="chapter_title" hidden></p>
+
+<label for="images">Gambar bab</label>
+<p class="hint">
+  Pilih 1-20 gambar sekaligus (PNG, JPG, atau JPEG, maksimal 5 MB per gambar, total maksimal 40 MB).
+  Atur urutannya dengan tombol ▲ ▼.
+</p>
+<input id="images" name="images" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" multiple required>
+<p class="field-error" data-error-for="images" hidden></p>
+<ol id="image-list" class="image-list"></ol>

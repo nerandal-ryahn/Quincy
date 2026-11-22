@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Upload bab lanjutan · Quincy{% endblock %}
+
+{% block content %}
+<section class="upload">
+  <h1>Upload bab lanjutan</h1>
+
+  {% if not comics %}
+    {# Bisa terjadi kalau Uploader baru pernah Upload ilustrasi. #}
+    <p class="muted">Kamu belum punya komik. Upload komik baru dulu, baru bisa menambah bab.</p>
+    <a class="btn btn-primary" href="{{ url_for('upload.comic') }}">Upload komik baru</a>
+  {% else %}
+    {% include "upload/_status.html" %}
+
+    <form id="upload-form" class="form" method="post" action="{{ url_for('upload.chapter') }}"
+          enctype="multipart/form-data" data-max-total="{{ max_total }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label for="comic_id">Komik</label>
+      <p class="hint">Nomor bab diisi otomatis (bab terakhir + 1).</p>
+      <select id="comic_id" name="comic_id" required>
+        <option value="">Pilih komik milikmu</option>
+        {% for comic in comics %}
+          <option value="{{ comic.id }}" {{ 'selected' if comic.id == selected_id }}>
+            {{ comic.title }} ({{ comic.chapters | length }} bab)
+          </option>
+        {% endfor %}
+      </select>
+      <p class="field-error" data-error-for="comic_id" hidden></p>
+
+      {% include "upload/_chapter_fields.html" %}
+
+      <button type="submit" id="submit-button" class="btn btn-primary btn-block">Upload</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+  {% if comics %}<script src="{{ url_for('static', filename='js/upload.js') }}"></script>{% endif %}
+{% endblock %}

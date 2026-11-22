@@ -13,10 +13,13 @@ const maxTotalSize = Number(form.dataset.maxTotal);
 // Gambar bab dalam urutan yang diatur uploader. Urutan ini yang dikirim ke server.
 let images = [];
 
-imageInput.addEventListener("change", () => {
-  images = Array.from(imageInput.files);
-  renderImageList();
-});
+// Form ilustrasi tidak punya input gambar bab, jadi bagian urutan gambar dilewati.
+if (imageInput) {
+  imageInput.addEventListener("change", () => {
+    images = Array.from(imageInput.files);
+    renderImageList();
+  });
+}
 
 function renderImageList() {
   imageList.innerHTML = "";
@@ -69,8 +72,11 @@ async function sendForm() {
   clearMessages();
 
   const data = new FormData(form);
-  data.delete("images");
-  images.forEach((file) => data.append("images", file));
+  if (imageInput) {
+    // Ganti urutan pilihan asli dengan urutan yang sudah diatur uploader.
+    data.delete("images");
+    images.forEach((file) => data.append("images", file));
+  }
 
   // Dicek di sini juga, karena server bisa memutus koneksi sebelum sempat membalas file yang terlalu besar.
   let totalSize = 0;

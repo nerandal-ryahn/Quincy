@@ -137,7 +137,8 @@ a {
 }
 
 .form input,
-.form textarea {
+.form textarea,
+.form select {
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -159,6 +160,11 @@ a {
 .auth-switch {
   margin: 24px 0 8px;
   text-align: center;
+}
+
+.form-section {
+  margin: 20px 0 0;
+  font-size: 1.1rem;
 }
 
 .hint {

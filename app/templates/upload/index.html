@@ -6,11 +6,21 @@
   <h1>Upload</h1>
   <p class="muted">Pilih jenis karya yang ingin kamu unggah.</p>
 
-  {# Ilustrasi dan bab lanjutan ditambahkan di Blok 4. #}
   <div class="choice-list">
     <a class="choice" href="{{ url_for('upload.comic') }}">
       <strong>Komik baru</strong>
       <span class="muted">Judul, sampul, dan bab pertama (1-20 gambar).</span>
     </a>
+    <a class="choice" href="{{ url_for('upload.illustration') }}">
+      <strong>Ilustrasi</strong>
+      <span class="muted">Tepat 1 gambar, maksimal 10 MB.</span>
+    </a>
+    {# Bab lanjutan hanya untuk Uploader, karena butuh komik yang sudah ada. #}
+    {% if g.user.role.name == 'UPLOADER' %}
+      <a class="choice" href="{{ url_for('upload.chapter') }}">
+        <strong>Bab lanjutan</strong>
+        <span class="muted">Tambah bab baru ke komik milikmu (1-20 gambar).</span>
+      </a>
+    {% endif %}
   </div>
 {% endblock %}
