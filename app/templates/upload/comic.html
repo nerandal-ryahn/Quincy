@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Upload komik baru · Quincy{% endblock %}
+
+{% block content %}
+<section class="upload">
+  <h1>Upload komik baru</h1>
+
+  <noscript>
+    <div class="alert alert-error"><strong>Failed!</strong><p>Aktifkan JavaScript untuk Upload.</p></div>
+  </noscript>
+
+  {# Dipakai untuk kegagalan penyimpanan atau jaringan; diisi oleh upload.js. #}
+  <div id="upload-status" class="alert alert-error" role="alert" hidden>
+    <strong>Failed!</strong>
+    <p id="upload-status-message"></p>
+    <button type="button" id="retry-button" class="btn btn-secondary" hidden>Retry</button>
+  </div>
+
+  <form id="upload-form" class="form" method="post" action="{{ url_for('upload.comic') }}"
+        enctype="multipart/form-data" data-max-total="{{ max_total }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="title">Judul komik</label>
+    <input id="title" name="title" type="text" maxlength="100" required>
+    <p class="field-error" data-error-for="title" hidden></p>
+
+    <label for="description">Deskripsi (boleh kosong)</label>
+    <textarea id="description" name="description" rows="4" maxlength="1000"></textarea>
+    <p class="field-error" data-error-for="description" hidden></p>
+
+    <label for="cover">Sampul</label>
+    <p class="hint">1 gambar PNG, JPG, atau JPEG, maksimal 2 MB.</p>
+    <input id="cover" name="cover" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required>
+    <p class="field-error" data-error-for="cover" hidden></p>
+
+    <label for="chapter_title">Judul bab 1</label>
+    <input id="chapter_title" name="chapter_title" type="text" maxlength="100" required>
+    <p class="field-error" data-error-for="chapter_title" hidden></p>
+
+    <label for="images">Gambar bab 1</label>
+    <p class="hint">
+      Pilih 1-20 gambar sekaligus (PNG, JPG, atau JPEG, maksimal 5 MB per gambar, total maksimal 40 MB).
+      Atur urutannya dengan tombol ▲ ▼.
+    </p>
+    <input id="images" name="images" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" multiple required>
+    <p class="field-error" data-error-for="images" hidden></p>
+    <ol id="image-list" class="image-list"></ol>
+
+    <button type="submit" id="submit-button" class="btn btn-primary btn-block">Upload</button>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

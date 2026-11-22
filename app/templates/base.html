@@ -11,6 +11,9 @@
     <a class="navbar-brand" href="{{ url_for('main.index') }}">Quincy</a>
     <nav class="navbar-actions">
       {% if g.user %}
+        {% if g.user.role.name != 'ADMIN' %}
+          <a class="btn btn-primary" href="{{ url_for('upload.index') }}">Upload</a>
+        {% endif %}
         <span class="navbar-user">{{ g.user.username }}</span>
         <button type="button" id="logout-button" class="btn btn-secondary">Log Out</button>
       {% else %}
@@ -46,5 +49,6 @@
     {% block content %}{% endblock %}
   </main>
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

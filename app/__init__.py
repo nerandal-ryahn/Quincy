@@ -8,6 +8,8 @@ from app.commands import create_admin
 from app.models import db
 from app.routes.auth import bp as auth_bp
 from app.routes.main import bp as main_bp
+from app.routes.upload import bp as upload_bp
+from app.uploads import MAX_TOTAL_UPLOAD_SIZE
 
 csrf = CSRFProtect()
 
@@ -23,7 +25,7 @@ def create_app(test_config=None):
     app.config["SECRET_KEY"] = secret_key
     # Path relatif ini otomatis diletakkan di folder instance/ oleh Flask-SQLAlchemy.
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///quincy.db"
-    app.config["MAX_CONTENT_LENGTH"] = 40 * 1024 * 1024  # total maks 40 MB per sekali Upload
+    app.config["MAX_CONTENT_LENGTH"] = MAX_TOTAL_UPLOAD_SIZE  # Flask menolak request yang lebih besar
     # Satu-satunya tempat pola email kampus (business-rules.md bagian 1).
     app.config["CAMPUS_EMAIL_PATTERN"] = r"^[0-9]{12}@mhs\.uin-antasari\.ac\.id$"
     if test_config:
@@ -36,6 +38,7 @@ def create_app(test_config=None):
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(upload_bp)
     app.cli.add_command(create_admin)
 
     @app.errorhandler(403)
@@ -46,6 +49,11 @@ def create_app(test_config=None):
     def csrf_failed(error):
         message = "Formulir kedaluwarsa atau tidak valid. Muat ulang halaman lalu coba lagi."
         return render_template("error.html", message=message), 400
+
+    @app.errorhandler(413)
+    def too_large(error):
+        # Hanya form Upload yang mengirim file besar, dan form itu membaca balasan JSON.
+        return {"message": "Total ukuran file melebihi 40 MB. Kurangi jumlah atau ukuran gambar."}, 413
 
     with app.app_context():
         db.create_all()
