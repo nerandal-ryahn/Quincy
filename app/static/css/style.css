@@ -1,13 +1,16 @@
-/* Warna diambil dari desain Beranda (docs/design/Beranda_Home.png). */
+/* Warna diambil langsung dari piksel file desain di docs/design/. */
 :root {
-  --bg: #111827;
-  --surface: #1f2937;
-  --text: #f3f4f6;
-  --muted: #9ca3af;
-  --border: #374151;
-  --accent: #6ee7d8;
+  --bg: #141a25;
+  --surface: #202b38;
+  --surface-raised: #313d4a; /* tombol filter yang tidak aktif */
+  --text: #e8f2f3;
+  --muted: #a0b2be;
+  --border: #2c3c49;
+  --accent: #78d7cf;
+  --count: #f3bc82; /* oranye untuk angka jumlah: "6 karya", "3 bab tersedia", jumlah Like */
   --success: #34d399;
   --error: #f87171;
+  --bottom-nav-height: 64px;
 }
 
 * {
@@ -33,12 +36,90 @@ a {
 
 .navbar {
   display: flex;
-  flex-wrap: wrap; /* di HP sempit, tombol turun ke baris kedua daripada keluar layar */
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 12px 16px;
   background: var(--surface);
+}
+
+/* HP: menu utama jadi bar di bawah layar (sesuai desain Beranda dan Search) */
+.nav-links {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column; /* Guest punya 2 menu, Reader/Admin 3; lebarnya dibagi rata */
+  gap: 8px;
+  height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); /* safe-area: tidak tertutup garis home iPhone */
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.nav-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.nav-link svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-link.is-active {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+/* Supaya bagian bawah halaman tidak tertutup bar menu */
+body {
+  padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+}
+
+/* Laptop/tablet: bar bawah pindah ke navbar atas, ikon disembunyikan */
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 0;
+  }
+
+  .navbar-brand {
+    margin-right: 16px;
+  }
+
+  .nav-links {
+    position: static;
+    display: flex;
+    flex: 1;
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .nav-link {
+    padding: 6px 14px;
+    font-size: 1rem;
+  }
+
+  .nav-link svg {
+    display: none;
+  }
 }
 
 .navbar-brand {
@@ -82,14 +163,18 @@ a {
 /* Navbar kanan: tombol Login/Sign Up atau username + Log Out */
 .navbar-actions {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
+/* Username panjang dipotong "..." supaya navbar tetap satu baris di HP */
 .navbar-user {
+  overflow: hidden;
   color: var(--muted);
   font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Tombol (warna mengikuti desain Login) */
@@ -290,8 +375,8 @@ a {
   cursor: wait;
 }
 
-.accent {
-  color: var(--accent);
+.count {
+  color: var(--count);
 }
 
 /* Beranda: kartu karya 3 kolom di HP (sesuai desain), 6 kolom di layar lebar */
@@ -356,7 +441,7 @@ a {
 .filter {
   padding: 8px;
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--surface-raised);
   color: var(--text);
   text-align: center;
   text-decoration: none;
@@ -376,11 +461,16 @@ a {
   margin-top: 24px;
 }
 
+/* Desain: judul dan info kartu duduk di kotak abu di bawah sampul */
 .card {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
   color: var(--text);
   text-decoration: none;
 }
@@ -389,13 +479,11 @@ a {
   width: 100%;
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
 }
 
 .card-title {
   margin-top: 6px;
+  padding: 0 8px;
   overflow: hidden;
   font-weight: 600;
   text-overflow: ellipsis;
@@ -403,6 +491,7 @@ a {
 }
 
 .card-meta {
+  padding: 0 8px 8px;
   color: var(--muted);
   font-size: 0.85rem;
 }
@@ -413,6 +502,13 @@ a {
   grid-template-columns: 2fr 3fr;
   gap: 16px;
   align-items: start;
+}
+
+/* Laptop: sampul dibatasi 240px supaya tidak raksasa (desain desktop belum ada) */
+@media (min-width: 768px) {
+  .work-header {
+    grid-template-columns: 240px 1fr;
+  }
 }
 
 .work-cover {

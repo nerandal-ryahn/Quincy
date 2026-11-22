@@ -25,7 +25,7 @@
 
   <section class="work-section">
     <h2>Daftar Bab</h2>
-    <p class="accent">{{ work.chapters | length }} bab tersedia</p>
+    <p class="count">{{ work.chapters | length }} bab tersedia</p>
     <ol class="chapter-list">
       {% for chapter in work.chapters %}
         <li>

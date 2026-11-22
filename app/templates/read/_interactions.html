@@ -11,7 +11,7 @@
               aria-pressed="{{ 'true' if liked else 'false' }}">♥ Like</button>
     </form>
   {% endif %}
-  <span class="muted">{{ work.likes | length }} Like</span>
+  <span class="count">{{ work.likes | length }} Like</span>
 </section>
 
 <section class="work-section" id="comments">
