@@ -1,19 +1,20 @@
-"""Like, Comment, dan Delete comment. Semua dikirim lewat form POST biasa lalu kembali ke halaman karya."""
+"""Like, Comment, Delete comment, dan Report. Semua dikirim lewat form POST biasa lalu kembali ke halaman karya."""
 
-from flask import Blueprint, abort, flash, g, redirect, request, url_for
+from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.accounts import login_required
-from app.models import Comment, Like, UserRole, Work, db
+from app.models import Comment, Like, Report, UserRole, Work, db
 from app.routes.read import render_work, work_url
 
 bp = Blueprint("interactions", __name__)
 
 MAX_COMMENT_LENGTH = 500  # business-rules.md bagian 5
+MAX_REPORT_LENGTH = 500  # business-rules.md bagian 9
 
 
 def require_reader(work):
-    """Like dan Comment hanya untuk Reader dan Uploader (Admin tidak, business-rules.md bagian 2)."""
+    """Like, Comment, dan Report hanya untuk Reader dan Uploader (Admin tidak, business-rules.md bagian 2)."""
     if g.user is None:
         # abort(redirect) menghentikan route dan langsung mengirim redirect.
         # next = halaman karya, bukan URL POST ini (URL POST tidak bisa dibuka lewat GET).
@@ -79,3 +80,27 @@ def delete_comment(comment_id):
         db.session.rollback()
         flash("Comment gagal dihapus karena ada gangguan di server. Coba lagi.")
     return redirect(work_url(work, _anchor="comments"))
+
+
+@bp.route("/works/<work_id>/report", methods=["GET", "POST"])
+def report_work(work_id):
+    work = db.get_or_404(Work, work_id)
+    require_reader(work)
+    if request.method == "GET":
+        return render_template("report.html", work=work, reason="")
+
+    reason = request.form.get("reason", "").replace("\r\n", "\n").strip()
+    if not 1 <= len(reason) <= MAX_REPORT_LENGTH:
+        error = f"Alasan wajib diisi, maksimal {MAX_REPORT_LENGTH} karakter."
+        return render_template("report.html", work=work, reason=reason, error=error), 400
+
+    try:
+        db.session.add(Report(work=work, reporter=g.user, reason=reason))  # status default OPEN
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Laporan gagal dikirim karena ada gangguan di server. Coba lagi.")
+        return render_template("report.html", work=work, reason=reason, retry=True), 500
+
+    flash("Laporan terkirim dan diteruskan ke Admin. Terima kasih sudah membantu menjaga Quincy.", "success")
+    return redirect(work_url(work))

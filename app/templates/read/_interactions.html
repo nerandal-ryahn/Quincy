@@ -42,7 +42,9 @@
           <p class="comment-content">{{ comment.content }}</p>
           {% if g.user and (g.user.id == comment.user_id or g.user.role.name == 'ADMIN') %}
             {# Tanpa JavaScript form ini langsung terkirim; dengan JavaScript muncul dialog Confirm dulu. #}
-            <form class="delete-comment-form" method="post" action="{{ url_for('interactions.delete_comment', comment_id=comment.id) }}">
+            <form class="delete-comment-form" method="post" action="{{ url_for('interactions.delete_comment', comment_id=comment.id) }}"
+                  data-confirm-title="Delete comment"
+                  data-confirm-message="Yakin ingin Delete comment ini? Comment yang sudah dihapus tidak bisa dikembalikan.">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <button type="submit" class="btn btn-secondary btn-small">Delete</button>
             </form>
@@ -70,12 +72,3 @@
     <p class="muted">Belum ada Comment.</p>
   {% endif %}
 </section>
-
-<dialog id="delete-comment-dialog" class="dialog" aria-labelledby="delete-comment-title">
-  <h2 id="delete-comment-title">Delete comment</h2>
-  <p>Yakin ingin Delete comment ini? Comment yang sudah dihapus tidak bisa dikembalikan.</p>
-  <div class="dialog-actions">
-    <button type="button" class="btn btn-secondary" data-cancel>Cancel</button>
-    <button type="button" class="btn btn-primary" data-confirm>Confirm</button>
-  </div>
-</dialog>

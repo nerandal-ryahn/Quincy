@@ -12,7 +12,7 @@
       {% if g.user and g.user.id == work.owner_id %}
         <a class="btn btn-secondary" href="{{ url_for('upload.chapter', comic=work.id) }}">Upload bab lanjutan</a>
       {% endif %}
-      {% include "read/_edit_button.html" %}
+      {% include "read/_owner_actions.html" %}
     </div>
   </section>
 

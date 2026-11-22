@@ -13,7 +13,9 @@
       {# Semua peran boleh Search; kotak ketiknya ada di halaman Search (sesuai desain). #}
       <a class="btn btn-secondary" href="{{ url_for('main.search') }}">Search</a>
       {% if g.user %}
-        {% if g.user.role.name != 'ADMIN' %}
+        {% if g.user.role.name == 'ADMIN' %}
+          <a class="btn btn-primary" href="{{ url_for('admin.reports') }}">Laporan</a>
+        {% else %}
           <a class="btn btn-primary" href="{{ url_for('upload.index') }}">Upload</a>
         {% endif %}
         <span class="navbar-user">{{ g.user.username }}</span>
@@ -36,6 +38,16 @@
       </form>
     </dialog>
   {% endif %}
+
+  {# Satu dialog Confirm untuk semua form ber-atribut data-confirm-title (Delete karya, Delete comment). #}
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-message"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-cancel>Cancel</button>
+      <button type="button" class="btn btn-primary" data-confirm>Confirm</button>
+    </div>
+  </dialog>
 
   <main class="container">
     {# Pesan status: kategori "success" -> Success!, selain itu -> Failed! #}

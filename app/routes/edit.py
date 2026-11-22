@@ -1,9 +1,10 @@
-"""Edit karya: info karya (judul, deskripsi, sampul/gambar ilustrasi) dan isi bab komik.
+"""Kelola karya oleh pemilik atau Admin: Edit info karya, Edit isi bab komik, dan Delete karya.
 
-Form dikirim lewat static/js/upload.js (fetch), sama seperti Upload, jadi balasan POST berupa JSON.
+Form Edit dikirim lewat static/js/upload.js (fetch), sama seperti Upload, jadi balasan POST-nya JSON.
+Delete memakai form POST biasa.
 """
 
-from flask import Blueprint, abort, flash, g, jsonify, render_template, request, url_for
+from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template, request, url_for
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.accounts import login_required
@@ -147,6 +148,34 @@ def edit_chapter(work_id, chapter_number):
     delete_files(removed_files)  # setelah commit, sama seperti edit_work
     flash(f"Bab {chapter.chapter_number} berhasil diperbarui.", "success")
     return jsonify(redirect=url_for("read.read_chapter", comic_id=comic.id, chapter_number=chapter.chapter_number))
+
+
+@bp.route("/works/<work_id>/delete", methods=["POST"])
+@login_required
+def delete_work(work_id):
+    work = get_editable_work(work_id)
+    title = work.title
+    files = get_work_files(work)  # dikumpulkan sebelum datanya hilang
+
+    try:
+        # Cascade di models.py ikut menghapus bab, data gambar, Comment, Like, dan Report.
+        db.session.delete(work)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash(f'Karya "{title}" gagal dihapus karena ada gangguan di server. Coba lagi.')
+        return redirect(work_url(work))
+
+    # Database dulu, baru file (sequence-delete.md). Role Uploader sengaja tidak dikembalikan ke Reader.
+    delete_files(files)
+    flash(f'Karya "{title}" berhasil dihapus.', "success")
+    return redirect(url_for("main.index"))
+
+
+def get_work_files(work):
+    if work.type == "comic":
+        return [work.cover_url] + [image.file_url for chapter in work.chapters for image in chapter.images]
+    return [work.image.file_url]
 
 
 def validate_chapter_edit(chapter, chapter_title, order, new_images):

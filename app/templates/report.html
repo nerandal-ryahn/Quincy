@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Report {{ work.title }} · Quincy{% endblock %}
+
+{% block content %}
+<section class="upload">
+  <h1>Report karya</h1>
+  <p class="muted">"{{ work.title }}" oleh {{ work.owner.username }}</p>
+
+  <form class="form" method="post" action="{{ url_for('interactions.report_work', work_id=work.id) }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="reason">Alasan</label>
+    <p class="hint">Jelaskan kenapa karya ini perlu dicek Admin. Laporanmu hanya bisa dilihat Admin.</p>
+    <textarea id="reason" name="reason" rows="5" maxlength="500" data-counter="reason-counter">{{ reason }}</textarea>
+    <p class="hint" id="reason-counter" aria-live="polite">{{ reason | length }} / 500</p>
+    {% if error %}<p class="field-error">{{ error }}</p>{% endif %}
+    <button type="submit" class="btn btn-primary btn-block">{{ 'Retry' if retry else 'Report' }}</button>
+  </form>
+
+  <p class="auth-switch"><a href="{{ work_url(work) }}">Cancel</a></p>
+</section>
+{% endblock %}

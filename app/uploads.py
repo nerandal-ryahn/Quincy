@@ -66,8 +66,12 @@ def save_image(file, folder):
 
 
 def delete_files(relative_paths):
+    """Hapus file dari disk. Gagal hapus tidak menggagalkan request, cukup dicatat di log server."""
     for relative_path in relative_paths:
         try:
             os.remove(os.path.join(current_app.static_folder, relative_path))
         except FileNotFoundError:
             pass
+        except OSError:
+            # Data di database sudah beres; file yang tertinggal dicatat supaya bisa dibersihkan manual.
+            current_app.logger.warning("Gagal menghapus file %s", relative_path, exc_info=True)

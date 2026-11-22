@@ -1,0 +1,17 @@
+{# Tombol di halaman karya. Butuh: work. #}
+{# Edit dan Delete: pemilik karya dan Admin (business-rules.md bagian 4). Report: Reader dan Uploader. #}
+<div class="work-actions">
+  {% if g.user and (g.user.id == work.owner_id or g.user.role.name == 'ADMIN') %}
+    <a class="btn btn-secondary" href="{{ url_for('edit.edit_work', work_id=work.id) }}">Edit</a>
+    {# data-confirm-*: main.js menampilkan dialog Confirm dulu sebelum form ini terkirim. #}
+    <form method="post" action="{{ url_for('edit.delete_work', work_id=work.id) }}"
+          data-confirm-title="Delete karya"
+          data-confirm-message="Yakin ingin Delete &quot;{{ work.title }}&quot;? Semua bab, gambar, Comment, Like, dan laporannya ikut terhapus dan tidak bisa dikembalikan.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-secondary">Delete</button>
+    </form>
+  {% endif %}
+  {% if g.user and g.user.role.name != 'ADMIN' %}
+    <a class="btn btn-secondary" href="{{ url_for('interactions.report_work', work_id=work.id) }}">Report</a>
+  {% endif %}
+</div>

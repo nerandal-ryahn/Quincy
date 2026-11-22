@@ -1,4 +1,0 @@
-{# Tombol Edit hanya untuk pemilik karya dan Admin (business-rules.md bagian 4). Butuh: work. #}
-{% if g.user and (g.user.id == work.owner_id or g.user.role.name == 'ADMIN') %}
-  <a class="btn btn-secondary" href="{{ url_for('edit.edit_work', work_id=work.id) }}">Edit</a>
-{% endif %}

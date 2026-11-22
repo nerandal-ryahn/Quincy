@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Laporan · Quincy{% endblock %}
+
+{% block content %}
+  <div class="catalog-header">
+    <h1>Laporan</h1>
+    <span class="accent">{{ reports | length }} belum selesai</span>
+  </div>
+  <p class="muted">Buka karyanya untuk mengecek. Delete karya ada di halaman karya; laporan karya itu ikut terhapus.</p>
+
+  {% if reports %}
+    <ul class="report-list">
+      {% for report in reports %}
+        <li class="report">
+          <div class="comment-header">
+            <a href="{{ work_url(report.work) }}"><strong>{{ report.work.title }}</strong></a>
+            <span class="muted">{{ report.created_at | time_ago }}</span>
+          </div>
+          <p class="muted">
+            {{ 'Komik' if report.work.type == 'comic' else 'Ilustrasi' }} oleh {{ report.work.owner.username }}
+            · dilaporkan @{{ report.reporter.username }}
+          </p>
+          <p class="report-reason">{{ report.reason }}</p>
+          <form method="post" action="{{ url_for('admin.resolve_report', report_id=report.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-secondary btn-small">Tandai selesai</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="muted">Belum ada laporan. Semua aman.</p>
+  {% endif %}
+{% endblock %}
