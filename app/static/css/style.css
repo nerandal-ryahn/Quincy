@@ -466,7 +466,57 @@ a {
   margin: 0 auto;
 }
 
-/* Dialog konfirmasi (Log Out) */
+/* Like dan Comment di halaman karya */
+.like-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.comment-form textarea {
+  resize: vertical;
+}
+
+.comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+/* pre-line: baris baru di Comment tetap tampil; anywhere: kata super panjang tidak melebarkan layar */
+.comment-content {
+  margin: 6px 0 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.delete-comment-form {
+  margin-top: 8px;
+}
+
+.btn-small {
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+
+/* Dialog konfirmasi (Log Out, Delete comment) */
 .dialog {
   width: min(360px, calc(100% - 32px));
   padding: 20px;

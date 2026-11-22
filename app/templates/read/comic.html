@@ -1,34 +1,34 @@
 {% extends "base.html" %}
 
-{% block title %}{{ comic.title }} · Quincy{% endblock %}
+{% block title %}{{ work.title }} · Quincy{% endblock %}
 
 {% block content %}
   <section class="work-header">
-    <img class="work-cover" src="{{ url_for('static', filename=comic.cover_url) }}" alt="Sampul {{ comic.title }}">
+    <img class="work-cover" src="{{ url_for('static', filename=work.cover_url) }}" alt="Sampul {{ work.title }}">
     <div class="work-info">
-      <h1>{{ comic.title }}</h1>
-      <p class="muted">oleh {{ comic.owner.username }}</p>
+      <h1>{{ work.title }}</h1>
+      <p class="muted">oleh {{ work.owner.username }}</p>
       {# Hanya pemilik komik yang bisa menambah bab (business-rules.md bagian 2). #}
-      {% if g.user and g.user.id == comic.owner_id %}
-        <a class="btn btn-secondary" href="{{ url_for('upload.chapter', comic=comic.id) }}">Upload bab lanjutan</a>
+      {% if g.user and g.user.id == work.owner_id %}
+        <a class="btn btn-secondary" href="{{ url_for('upload.chapter', comic=work.id) }}">Upload bab lanjutan</a>
       {% endif %}
     </div>
   </section>
 
-  {% if comic.description %}
+  {% if work.description %}
     <section class="work-section">
       <h2>Tentang cerita</h2>
-      <p class="work-description">{{ comic.description }}</p>
+      <p class="work-description">{{ work.description }}</p>
     </section>
   {% endif %}
 
   <section class="work-section">
     <h2>Daftar Bab</h2>
-    <p class="accent">{{ comic.chapters | length }} bab tersedia</p>
+    <p class="accent">{{ work.chapters | length }} bab tersedia</p>
     <ol class="chapter-list">
-      {% for chapter in comic.chapters %}
+      {% for chapter in work.chapters %}
         <li>
-          <a class="chapter-link" href="{{ url_for('read.read_chapter', comic_id=comic.id, chapter_number=chapter.chapter_number) }}">
+          <a class="chapter-link" href="{{ url_for('read.read_chapter', comic_id=work.id, chapter_number=chapter.chapter_number) }}">
             <span>
               <strong>Bab {{ chapter.chapter_number }}</strong>
               <span class="muted">{{ chapter.title }}</span>
@@ -39,4 +39,6 @@
       {% endfor %}
     </ol>
   </section>
+
+  {% include "read/_interactions.html" %}
 {% endblock %}

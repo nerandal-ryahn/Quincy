@@ -1,0 +1,81 @@
+{# Like dan Comment di halaman karya. Di-include oleh read/comic.html dan read/illustration.html. #}
+{# Butuh: work, liked, comments, comment_text, comment_error, retry (dikirim render_work di read.py). #}
+{% set can_interact = g.user and g.user.role.name != 'ADMIN' %}
+
+<section class="work-section like-row" id="like">
+  {% if can_interact %}
+    <form method="post" action="{{ url_for('interactions.toggle_like', work_id=work.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {# aria-pressed memberi tahu pembaca layar bahwa tombol ini sedang aktif atau tidak. #}
+      <button type="submit" class="btn {{ 'btn-primary' if liked else 'btn-secondary' }}"
+              aria-pressed="{{ 'true' if liked else 'false' }}">♥ Like</button>
+    </form>
+  {% endif %}
+  <span class="muted">{{ work.likes | length }} Like</span>
+</section>
+
+<section class="work-section" id="comments">
+  <h2>Comment ({{ comments.total }})</h2>
+
+  {% if can_interact %}
+    <form class="form comment-form" method="post" action="{{ url_for('interactions.add_comment', work_id=work.id) }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="comment-content">Tulis Comment sebagai @{{ g.user.username }}</label>
+      <textarea id="comment-content" name="content" rows="4" maxlength="500"
+                placeholder="Tulis komentarmu di sini..." data-counter="comment-counter">{{ comment_text }}</textarea>
+      <p class="hint" id="comment-counter" aria-live="polite">{{ comment_text | length }} / 500</p>
+      {% if comment_error %}<p class="field-error">{{ comment_error }}</p>{% endif %}
+      <button type="submit" class="btn btn-primary btn-block">{{ 'Retry' if retry else 'Comment' }}</button>
+    </form>
+  {% elif not g.user %}
+    <p class="muted"><a href="{{ url_for('auth.login', next=work_url(work)) }}">Login</a> untuk Like dan Comment.</p>
+  {% endif %}
+
+  {% if comments.items %}
+    <ul class="comment-list">
+      {% for comment in comments.items %}
+        <li class="comment">
+          <div class="comment-header">
+            <strong>@{{ comment.user.username }}</strong>
+            <span class="muted">{{ comment.created_at | time_ago }}</span>
+          </div>
+          <p class="comment-content">{{ comment.content }}</p>
+          {% if g.user and (g.user.id == comment.user_id or g.user.role.name == 'ADMIN') %}
+            {# Tanpa JavaScript form ini langsung terkirim; dengan JavaScript muncul dialog Confirm dulu. #}
+            <form class="delete-comment-form" method="post" action="{{ url_for('interactions.delete_comment', comment_id=comment.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-secondary btn-small">Delete</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+
+    {% if comments.pages > 1 %}
+      <nav class="pagination" aria-label="Halaman Comment">
+        {% if comments.has_prev %}
+          <a class="btn btn-secondary" href="{{ work_url(work, comments_page=comments.prev_num, _anchor='comments') }}">‹ Lebih baru</a>
+        {% else %}
+          <span class="btn btn-secondary is-disabled" aria-hidden="true">‹ Lebih baru</span>
+        {% endif %}
+        <span class="muted">Halaman {{ comments.page }} dari {{ comments.pages }}</span>
+        {% if comments.has_next %}
+          <a class="btn btn-secondary" href="{{ work_url(work, comments_page=comments.next_num, _anchor='comments') }}">Lebih lama ›</a>
+        {% else %}
+          <span class="btn btn-secondary is-disabled" aria-hidden="true">Lebih lama ›</span>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <p class="muted">Belum ada Comment.</p>
+  {% endif %}
+</section>
+
+<dialog id="delete-comment-dialog" class="dialog" aria-labelledby="delete-comment-title">
+  <h2 id="delete-comment-title">Delete comment</h2>
+  <p>Yakin ingin Delete comment ini? Comment yang sudah dihapus tidak bisa dikembalikan.</p>
+  <div class="dialog-actions">
+    <button type="button" class="btn btn-secondary" data-cancel>Cancel</button>
+    <button type="button" class="btn btn-primary" data-confirm>Confirm</button>
+  </div>
+</dialog>

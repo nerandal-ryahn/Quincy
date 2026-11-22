@@ -132,6 +132,12 @@ Minggu 1 (hari 1–7) = sisi pembuat konten dan membaca. Minggu 2 (hari 8–14) 
 
 ---
 
+## Setelah MVP selesai (dikerjakan setelah Blok 12)
+- **Comment per bab** (keputusan pemilik): selain Comment di halaman karya, ada kolom Comment di halaman tiap bab komik.
+  - Rencana data: tambah kolom `chapter_id` (boleh kosong) di tabel `comments`. Kosong = Comment untuk karya, terisi = Comment untuk bab.
+  - Samakan dulu dokumennya: `business-rules.md` bagian 5 (sekarang "bukan ke bab"), `class-diagram.md`, `database.md`, `sequence-comment.md`, `routes.md`.
+  - Belum ada migrasi database: kolom baru butuh hapus-buat ulang database atau satu perintah `ALTER TABLE` sekali jalan.
+
 ## Kalau waktu mepet, yang boleh dipotong (urutan dari yang pertama dipotong)
 1. Penyempurnaan desktop di Blok 10 (cukup mobile).
 2. Paginasi Comment (tampilkan semua dulu).
