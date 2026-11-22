@@ -17,6 +17,6 @@
     <button type="submit" class="btn btn-primary btn-block">{{ 'Retry' if retry else 'Report' }}</button>
   </form>
 
-  <p class="auth-switch"><a href="{{ work_url(work) }}">Cancel</a></p>
+  <p class="auth-switch"><a class="btn btn-secondary" href="{{ work_url(work) }}">Cancel</a></p>
 </section>
 {% endblock %}

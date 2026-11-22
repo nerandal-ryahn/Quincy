@@ -1,7 +1,7 @@
 # Sequence Diagram — Comment dan Delete Comment (Increment 1 / MVP)
 
 > Diagram baru. Dibuat dari keputusan pemilik: Comment masuk MVP.
-> Comment menempel ke **karya** (komik atau ilustrasi). Hanya Reader dan Uploader yang bisa Comment.
+> Comment menempel ke **karya** (komik atau ilustrasi), atau ke **satu bab komik** kalau ditulis di halaman baca bab (keputusan pemilik setelah MVP). Alurnya sama persis; bedanya hanya halaman dan tujuan simpan. Hanya Reader dan Uploader yang bisa Comment.
 > `break` = hentikan alur permintaan saat kondisi gagal terpenuhi.
 
 ## 1. Comment pada karya
@@ -13,8 +13,8 @@ sequenceDiagram
     participant S as Server Quincy
     participant DB as Basis Data
 
-    P->>UI: Tulis isi Comment pada halaman karya lalu tekan Comment
-    UI->>S: Kirim isi Comment dan karya tujuan
+    P->>UI: Tulis isi Comment pada halaman karya atau halaman baca bab lalu tekan Comment
+    UI->>S: Kirim isi Comment dan tujuannya (karya atau bab)
     S->>S: Validasi sesi login dan isi Comment (tidak kosong, 1-500 karakter)
 
     break Belum login (Guest)
@@ -26,10 +26,10 @@ sequenceDiagram
         UI-->>P: Pertahankan isi, tampilkan kesalahan validasi dalam bahasa Indonesia
     end
 
-    S->>DB: Simpan Comment untuk karya terpilih
+    S->>DB: Simpan Comment untuk karya atau bab terpilih
     DB-->>S: Hasil penyimpanan
 
-    break Penyimpanan gagal atau karya sudah tidak ada
+    break Penyimpanan gagal atau karya/bab sudah tidak ada
         S-->>UI: Kirim status gagal
         UI-->>P: Tampilkan Failed! dan penjelasan, pertahankan isi, tawarkan Retry
     end
@@ -88,10 +88,12 @@ sequenceDiagram
 - Daftar Comment diurutkan dari yang terbaru, 20 per halaman.
 - Penulis boleh menghapus Comment miliknya. Admin boleh menghapus semua Comment.
 - Aksi ringan: tidak ada banner `Success!`. Daftar Comment cukup diperbarui. Kegagalan memakai `Failed!`.
-- Menghapus karya ikut menghapus semua Comment pada karya itu.
+- Menghapus karya ikut menghapus semua Comment pada karya itu, termasuk Comment di bab-babnya.
+- Comment bab hanya tampil di halaman bab itu. Halaman komik hanya menampilkan Comment untuk karya.
+- Setelah Comment atau Delete comment, pengguna kembali ke halaman asal Comment (halaman karya atau halaman bab).
 
 ## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
-1. Comment menempel ke karya, bukan ke bab.
+1. (Sudah diputuskan pemilik) Comment bisa per karya atau per bab.
 2. Tidak ada balasan Comment, Like pada Comment, atau edit Comment.
 3. Admin tidak menulis Comment (hanya menghapus).
 4. Comment tidak bisa di-Report (Report hanya untuk karya).

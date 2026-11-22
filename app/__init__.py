@@ -2,6 +2,7 @@ import os
 
 from flask import Flask, render_template
 from flask_wtf.csrf import CSRFError, CSRFProtect
+from sqlalchemy import inspect, text
 
 from app.accounts import load_logged_in_user
 from app.commands import create_admin, seed_demo
@@ -75,5 +76,23 @@ def create_app(test_config=None):
 
     with app.app_context():
         db.create_all()
+        add_missing_columns()
 
     return app
+
+
+def add_missing_columns():
+    """create_all() tidak menambah kolom ke tabel yang sudah ada, jadi kolom baru ditambahkan di sini sekali saja.
+
+    Teks SQL-nya tetap (bukan dari input user), jadi aman.
+    """
+    columns = [column["name"] for column in inspect(db.engine).get_columns("comments")]
+    if "chapter_id" not in columns:  # Comment per bab (database.md, tabel comments)
+        with db.engine.begin() as connection:
+            connection.execute(text(
+                "ALTER TABLE comments ADD COLUMN chapter_id VARCHAR(36) "
+                "REFERENCES chapters (id) ON DELETE CASCADE"
+            ))
+            connection.execute(text(
+                "CREATE INDEX IF NOT EXISTS ix_comments_chapter_created ON comments (chapter_id, created_at)"
+            ))

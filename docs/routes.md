@@ -11,7 +11,7 @@
 | GET | `/` | Beranda (Komik Baru, Bab Baru, Ilustrasi Terbaru) | G R U A | `sequence-read.md` |
 | GET | `/search` | Search dan katalog. Parameter: `q` (kata kunci), `type` (`all`, `comic`, `illustration`), `page` | G R U A | `sequence-search.md` |
 | GET | `/comics/<id>` | Detail komik (sampul, daftar bab, jumlah Like, Comment) | G R U A | `sequence-read.md` |
-| GET | `/comics/<id>/chapters/<chapter_number>` | Baca bab | G R U A | `sequence-read.md` |
+| GET | `/comics/<id>/chapters/<chapter_number>` | Baca bab + Comment bab itu | G R U A | `sequence-read.md`, `sequence-comment.md` |
 | GET | `/illustrations/<id>` | Halaman ilustrasi (gambar, jumlah Like, Comment) | G R U A | `sequence-read.md` |
 
 ## Akun
@@ -21,6 +21,7 @@
 | GET, POST | `/signup` | Formulir Sign Up | G | `sequence-auth.md` |
 | GET, POST | `/login` | Formulir Login (parameter `next` untuk tujuan setelah login) | G | `sequence-auth.md` |
 | POST | `/logout` | Log Out (dengan dialog konfirmasi di antarmuka) | R U A | `sequence-auth.md` |
+| GET | `/profile` | Profile: ikon, username, email kampus, Log Out | R U A | `business-rules.md` bagian 11 |
 
 ## Upload
 
@@ -38,7 +39,8 @@ Guest yang membuka URL Upload diarahkan ke `/login?next=...`.
 | Method | URL | Aksi | Akses | Diagram |
 |---|---|---|---|---|
 | POST | `/works/<id>/like` | Like atau Unlike (toggle) | R U | `sequence-like.md` |
-| POST | `/works/<id>/comments` | Tambah Comment | R U | `sequence-comment.md` |
+| POST | `/works/<id>/comments` | Tambah Comment untuk karya | R U | `sequence-comment.md` |
+| POST | `/comics/<id>/chapters/<chapter_number>/comments` | Tambah Comment untuk satu bab | R U | `sequence-comment.md` |
 | POST | `/comments/<comment_id>/delete` | Delete comment | penulis Comment, A | `sequence-comment.md` |
 | GET, POST | `/works/<id>/report` | Formulir dan kirim Report | R U | `sequence-report.md` |
 
@@ -68,4 +70,5 @@ Admin yang Delete karya dari laporan memakai `/works/<id>/delete`.
 - Pengguna login tapi tidak berhak (misalnya bukan pemilik): halaman **403** dengan pesan `Failed!` dan penjelasan.
 - Guest membuka halaman atau aksi yang butuh login: diarahkan ke `/login?next=<URL asal>`.
 - Aksi yang mengubah data (Upload, Edit, Delete, Like, Comment, Report, Log Out) memakai **POST**, bukan GET.
-- Tidak ada URL profil (`/profile`), pengaturan (`/settings`), Fav, atau Login dengan Google (di luar MVP).
+- Tidak ada URL pengaturan (`/settings`), Fav, atau Login dengan Google (di luar MVP).
+- Guest yang membuka `/profile` diarahkan ke `/login?next=/profile`.

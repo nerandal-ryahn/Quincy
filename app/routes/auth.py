@@ -2,7 +2,7 @@ from flask import Blueprint, flash, g, redirect, render_template, request, sessi
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app.accounts import is_safe_next, validate_account
+from app.accounts import is_safe_next, login_required, validate_account
 from app.models import User, db
 
 bp = Blueprint("auth", __name__)
@@ -62,6 +62,13 @@ def login():
     # Form Login dikirim ke URL yang sama, jadi ?next ikut terbawa di request.args.
     next_url = request.args.get("next", "")
     return redirect(next_url if is_safe_next(next_url) else url_for("main.index"))
+
+
+@bp.route("/profile")
+@login_required
+def profile():
+    # Data yang ditampilkan (username, email) sudah ada di g.user, jadi tidak perlu query lagi.
+    return render_template("auth/profile.html")
 
 
 @bp.route("/logout", methods=["POST"])

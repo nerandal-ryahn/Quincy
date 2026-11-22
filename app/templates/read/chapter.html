@@ -11,7 +11,7 @@
     {% else %}
       <span class="btn btn-secondary is-disabled" aria-hidden="true">‹</span>
     {% endif %}
-    <a class="chapter-nav-title" href="{{ url_for('read.comic_detail', comic_id=comic.id) }}">Daftar bab</a>
+    <a class="btn btn-secondary" href="{{ url_for('read.comic_detail', comic_id=comic.id) }}">Daftar bab</a>
     {% if next_chapter %}
       <a class="btn btn-secondary" href="{{ url_for('read.read_chapter', comic_id=comic.id, chapter_number=next_chapter.chapter_number) }}"
          aria-label="Bab berikutnya: Bab {{ next_chapter.chapter_number }}">›</a>
@@ -23,9 +23,8 @@
 
 {% block content %}
   <h1 class="chapter-heading">Bab {{ chapter.chapter_number }} · {{ chapter.title }}</h1>
-  <p class="muted">
-    <a href="{{ url_for('read.comic_detail', comic_id=comic.id) }}">{{ comic.title }}</a> · oleh {{ comic.owner.username }}
-  </p>
+  {# Judul komik cukup teks: tombol "Daftar bab" di bawah sudah membuka halaman komiknya. #}
+  <p class="muted">{{ comic.title }} · oleh {{ comic.owner.username }}</p>
 
   {{ chapter_nav() }}
 
@@ -38,4 +37,8 @@
   </div>
 
   {{ chapter_nav() }}
+
+  {# Comment khusus bab ini (business-rules.md bagian 5) #}
+  {% set page_url = url_for('read.read_chapter', comic_id=comic.id, chapter_number=chapter.chapter_number) %}
+  {% include "read/_comments.html" %}
 {% endblock %}

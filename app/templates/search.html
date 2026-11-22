@@ -50,7 +50,8 @@
   {% elif keyword %}
     <p class="muted">Tidak ada karya dengan judul "{{ keyword }}". Coba kata kunci lain yang lebih pendek, atau pilih filter Semua.</p>
   {% elif results.page > 1 %}
-    <p class="muted">Halaman ini kosong. <a href="{{ url_for('main.search', type=work_type) }}">Kembali ke halaman pertama</a>.</p>
+    <p class="muted">Halaman ini kosong.</p>
+    <a class="btn btn-secondary" href="{{ url_for('main.search', type=work_type) }}">Kembali ke halaman pertama</a>
   {% else %}
     <p class="muted">Belum ada karya.</p>
   {% endif %}

@@ -5,10 +5,11 @@
   <h1>Temukan cerita baru</h1>
   <p class="muted">Komik dan ilustrasi pilihan untukmu.</p>
 
-  <section class="home-section">
+  {# Tiap daftar dibungkus kotak panel (referensi: docs/design/beranda-mobile-daftar-komik.jpeg) #}
+  <section class="home-section panel">
     <div class="section-header">
       <h2>Komik Baru</h2>
-      <a href="{{ url_for('main.search', type='comic') }}">Lihat semua</a>
+      <a class="btn btn-primary btn-small" href="{{ url_for('main.search', type='comic') }}">Lihat semua</a>
     </div>
     {% if latest_comics %}
       <div class="card-grid">
@@ -19,8 +20,10 @@
     {% endif %}
   </section>
 
-  <section class="home-section">
-    <h2>Bab Baru</h2>
+  <section class="home-section panel">
+    <div class="section-header">
+      <h2>Bab Baru</h2>
+    </div>
     {% if latest_chapters %}
       <div class="card-grid">
         {% for chapter in latest_chapters %}{{ chapter_card(chapter) }}{% endfor %}
@@ -30,10 +33,10 @@
     {% endif %}
   </section>
 
-  <section class="home-section">
+  <section class="home-section panel">
     <div class="section-header">
       <h2>Ilustrasi Terbaru</h2>
-      <a href="{{ url_for('main.search', type='illustration') }}">Lihat semua</a>
+      <a class="btn btn-primary btn-small" href="{{ url_for('main.search', type='illustration') }}">Lihat semua</a>
     </div>
     {% if latest_illustrations %}
       <div class="card-grid">

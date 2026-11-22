@@ -1,0 +1,65 @@
+{# Daftar dan formulir Comment. Dipakai halaman karya (_interactions.html) dan halaman baca bab (chapter.html). #}
+{# Butuh: comments, comment_action (URL kirim), page_url (URL halaman ini), comment_text, comment_error, retry. #}
+{% set can_interact = g.user and g.user.role.name != 'ADMIN' %}
+
+<section class="work-section" id="comments">
+  <h2>Comment ({{ comments.total }})</h2>
+
+  {% if can_interact %}
+    <form class="form comment-form" method="post" action="{{ comment_action }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="comment-content">Tulis Comment sebagai @{{ g.user.username }}</label>
+      <textarea id="comment-content" name="content" rows="4" maxlength="500"
+                placeholder="Tulis komentarmu di sini..." data-counter="comment-counter">{{ comment_text }}</textarea>
+      <p class="hint" id="comment-counter" aria-live="polite">{{ comment_text | length }} / 500</p>
+      {% if comment_error %}<p class="field-error">{{ comment_error }}</p>{% endif %}
+      <button type="submit" class="btn btn-primary btn-block">{{ 'Retry' if retry else 'Comment' }}</button>
+    </form>
+  {% elif not g.user %}
+    <div class="login-prompt">
+      <p class="muted">Login dulu untuk Like dan Comment.</p>
+      <a class="btn btn-primary" href="{{ url_for('auth.login', next=page_url) }}">Login</a>
+    </div>
+  {% endif %}
+
+  {% if comments.items %}
+    <ul class="comment-list">
+      {% for comment in comments.items %}
+        <li class="comment">
+          <div class="comment-header">
+            <strong>@{{ comment.user.username }}</strong>
+            <span class="muted">{{ comment.created_at | time_ago }}</span>
+          </div>
+          <p class="comment-content">{{ comment.content }}</p>
+          {% if g.user and (g.user.id == comment.user_id or g.user.role.name == 'ADMIN') %}
+            {# Tanpa JavaScript form ini langsung terkirim; dengan JavaScript muncul dialog Confirm dulu. #}
+            <form class="delete-comment-form" method="post" action="{{ url_for('interactions.delete_comment', comment_id=comment.id) }}"
+                  data-confirm-title="Delete comment"
+                  data-confirm-message="Yakin ingin Delete comment ini? Comment yang sudah dihapus tidak bisa dikembalikan.">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-secondary btn-small">Delete</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+
+    {% if comments.pages > 1 %}
+      <nav class="pagination" aria-label="Halaman Comment">
+        {% if comments.has_prev %}
+          <a class="btn btn-secondary" href="{{ page_url }}?comments_page={{ comments.prev_num }}#comments">‹ Lebih baru</a>
+        {% else %}
+          <span class="btn btn-secondary is-disabled" aria-hidden="true">‹ Lebih baru</span>
+        {% endif %}
+        <span class="muted">Halaman {{ comments.page }} dari {{ comments.pages }}</span>
+        {% if comments.has_next %}
+          <a class="btn btn-secondary" href="{{ page_url }}?comments_page={{ comments.next_num }}#comments">Lebih lama ›</a>
+        {% else %}
+          <span class="btn btn-secondary is-disabled" aria-hidden="true">Lebih lama ›</span>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <p class="muted">Belum ada Comment.</p>
+  {% endif %}
+</section>

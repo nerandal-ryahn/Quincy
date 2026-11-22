@@ -25,6 +25,7 @@ erDiagram
     works ||--o| illustration_images : has
     users ||--o{ comments : writes
     works ||--o{ comments : has
+    chapters ||--o{ comments : has
     users ||--o{ likes : gives
     works ||--o{ likes : receives
     users ||--o{ reports : submits
@@ -68,6 +69,7 @@ erDiagram
     comments {
         string id PK
         string work_id FK
+        string chapter_id FK
         string user_id FK
         string content
         datetime created_at
@@ -146,11 +148,14 @@ Satu bab punya 1-20 baris (dijaga oleh validasi aplikasi).
 |---|---|---|
 | `id` | teks (UUID) | primary key |
 | `work_id` | teks | foreign key ke `works.id`, hapus berantai |
+| `chapter_id` | teks | foreign key ke `chapters.id`, hapus berantai, **boleh kosong**. Kosong = Comment untuk karya, terisi = Comment untuk bab itu (bab dari karya `work_id`). |
 | `user_id` | teks | foreign key ke `users.id` (penulis) |
 | `content` | teks | 1-500 karakter |
 | `created_at` | waktu | UTC |
 
-Index: (`work_id`, `created_at`).
+Index: (`work_id`, `created_at`), (`chapter_id`, `created_at`).
+
+Kolom `chapter_id` ditambahkan setelah MVP. Database lama yang belum punya kolom ini ditambahkan otomatis saat aplikasi dijalankan (`add_missing_columns` di `app/__init__.py`), jadi data lama tidak hilang.
 
 ### `likes`
 | Kolom | Tipe | Aturan |

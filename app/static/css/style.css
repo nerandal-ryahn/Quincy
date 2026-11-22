@@ -10,7 +10,11 @@
   --count: #f3bc82; /* oranye untuk angka jumlah: "6 karya", "3 bab tersedia", jumlah Like */
   --success: #34d399;
   --error: #f87171;
+  --accent-glow: rgb(120 215 207 / 30%); /* cahaya lembut saat hover */
+  --accent-soft: rgb(120 215 207 / 14%);
   --bottom-nav-height: 64px;
+  --page-width: 960px; /* lebar konten; navbar ikut supaya sejajar */
+  --ease: 0.22s ease;
 }
 
 * {
@@ -30,17 +34,36 @@ body {
   line-height: 1.5;
 }
 
+/* Tidak ada underline di mana pun: semua yang bisa dipencet berbentuk tombol/kotak. */
 a {
   color: var(--accent);
+  text-decoration: none;
+}
+
+/* Ikon garis dari _icons.html; warnanya ikut warna teks */
+.icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .navbar {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.navbar-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px 16px;
-  background: var(--surface);
+  gap: 12px;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 10px 16px;
 }
 
 /* HP: menu utama jadi bar di bawah layar (sesuai desain Beranda dan Search) */
@@ -69,17 +92,19 @@ a {
   border-radius: 12px;
   color: var(--muted);
   font-size: 0.8rem;
-  text-decoration: none;
+  transition: background-color var(--ease), box-shadow var(--ease), color var(--ease);
 }
 
-.nav-link svg {
+.nav-link .icon {
   width: 22px;
   height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+}
+
+/* Hover: kotak menu yang ditunjuk menyala lembut */
+.nav-link:hover {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent-glow), 0 0 14px var(--accent-glow);
+  color: #fff;
 }
 
 .nav-link.is-active {
@@ -93,6 +118,27 @@ body {
   padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
 }
 
+.navbar-brand {
+  display: block;
+  border-radius: 8px;
+  transition: filter var(--ease);
+}
+
+.navbar-brand img {
+  display: block;
+  width: auto;
+  height: 44px;
+}
+
+.navbar-brand:hover {
+  filter: drop-shadow(0 0 6px var(--accent-glow));
+}
+
+/* Kotak Search hanya di laptop; di HP Search ada di bar bawah */
+.navbar-search {
+  display: none;
+}
+
 /* Laptop/tablet: bar bawah pindah ke navbar atas, ikon disembunyikan */
 @media (min-width: 768px) {
   body {
@@ -100,33 +146,63 @@ body {
   }
 
   .navbar-brand {
-    margin-right: 16px;
+    margin-right: 12px;
   }
 
   .nav-links {
     position: static;
     display: flex;
     flex: 1;
+    gap: 4px;
     height: auto;
     padding: 0;
     border: 0;
+    background: none;
   }
 
   .nav-link {
-    padding: 6px 14px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    color: #fff;
     font-size: 1rem;
+    font-weight: 600;
   }
 
-  .nav-link svg {
+  .nav-link .icon,
+  .nav-link-search {
     display: none;
   }
-}
 
-.navbar-brand {
-  color: var(--text);
-  font-size: 1.25rem;
-  font-weight: 700;
-  text-decoration: none;
+  .navbar-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 240px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--muted);
+    transition: border-color var(--ease), box-shadow var(--ease);
+  }
+
+  .navbar-search:hover,
+  .navbar-search:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 12px var(--accent-glow);
+  }
+
+  /* Garis fokus dipindah ke kotaknya (focus-within di atas), jadi tetap kelihatan saat diketik */
+  .navbar-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: #fff;
+    font: inherit;
+  }
 }
 
 /* Mobile-first: penuh di HP, dibatasi lebarnya di layar besar supaya tetap rapi. */
@@ -160,34 +236,71 @@ body {
   border-color: var(--error);
 }
 
-/* Navbar kanan: tombol Login/Sign Up atau username + Log Out */
+/* Navbar kanan: Login + Sign Up, atau bulatan profil + Log Out. margin-left auto: selalu di ujung kanan. */
 .navbar-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-width: 0;
+  margin-left: auto;
 }
 
-/* Username panjang dipotong "..." supaya navbar tetap satu baris di HP */
-.navbar-user {
-  overflow: hidden;
-  color: var(--muted);
-  font-size: 0.9rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+/* Bulatan profil (belum ada foto profil, jadi isinya ikon orang seperti Profile.png) */
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: #fff;
+  transition: border-color var(--ease), box-shadow var(--ease);
 }
 
-/* Tombol (warna mengikuti desain Login) */
+.avatar .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.avatar:hover,
+.avatar.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+/* Tombol (warna mengikuti desain Login). Semua tombol punya animasi hover yang sama. */
 .btn {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 8px 14px;
   border: 1px solid var(--border);
   border-radius: 8px;
   font: inherit;
   font-weight: 600;
   text-align: center;
-  text-decoration: none;
   cursor: pointer;
+  transition: background-color var(--ease), border-color var(--ease), color var(--ease),
+    box-shadow var(--ease), transform var(--ease);
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 4px 14px var(--accent-glow);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn:focus-visible,
+.card:focus-visible,
+.nav-link:focus-visible,
+.avatar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .btn-primary {
@@ -196,13 +309,21 @@ body {
   color: var(--bg);
 }
 
+.btn-primary:hover {
+  background: #9ae4de;
+}
+
 .btn-secondary {
   background: var(--surface);
-  color: var(--text);
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background: var(--surface-raised);
 }
 
 .btn-block {
-  display: block;
+  display: flex;
   width: 100%;
   padding: 12px;
 }
@@ -276,7 +397,7 @@ body {
   border-radius: 12px;
   background: var(--surface);
   color: var(--text);
-  text-decoration: none;
+  transition: border-color var(--ease), background-color var(--ease), box-shadow var(--ease);
 }
 
 /* Form Upload */
@@ -398,9 +519,39 @@ body {
 
 .section-header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+/* Kotak panel tiap daftar di beranda; judul dipisah garis tipis dari kartunya */
+.panel {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.panel .section-header {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+/* Kartu di dalam panel diberi warna lebih gelap supaya tidak menyatu dengan panelnya */
+.panel .card {
+  background: var(--bg);
+}
+
+@media (min-width: 768px) {
+  .panel {
+    padding: 20px;
+  }
 }
 
 /* Halaman Search (desain Search&Catalog) */
@@ -447,6 +598,15 @@ body {
   text-decoration: none;
 }
 
+.filter {
+  transition: background-color var(--ease), box-shadow var(--ease);
+}
+
+.filter:hover {
+  background: #3d4a58;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
 .filter.is-active {
   background: var(--accent);
   color: var(--bg);
@@ -472,13 +632,25 @@ body {
   border-radius: 8px;
   background: var(--surface);
   color: var(--text);
-  text-decoration: none;
+  transition: border-color var(--ease), box-shadow var(--ease), transform var(--ease);
+}
+
+/* Hover kartu: sedikit naik, bingkai menyala, gambar sedikit membesar */
+.card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 6px 18px var(--accent-glow);
+  transform: translateY(-3px);
 }
 
 .card-image {
   width: 100%;
   aspect-ratio: 3 / 4;
   object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.card:hover .card-image {
+  transform: scale(1.04);
 }
 
 .card-title {
@@ -556,7 +728,15 @@ body {
   border-radius: 10px;
   background: var(--surface);
   color: var(--text);
-  text-decoration: none;
+  transition: border-color var(--ease), background-color var(--ease), box-shadow var(--ease);
+}
+
+/* Daftar bab dan pilihan jenis Upload: kotak yang bisa dipencet, menyala saat hover */
+.chapter-link:hover,
+.choice:hover {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+  box-shadow: 0 0 14px var(--accent-glow);
 }
 
 .chapter-link strong,
@@ -588,12 +768,15 @@ body {
   min-width: 44px;
 }
 
-.chapter-nav-title {
-  color: var(--text);
-}
-
+/* Tombol mati tidak ikut animasi hover */
 .btn.is-disabled {
   opacity: 0.4;
+  pointer-events: none;
+}
+
+.btn:disabled {
+  box-shadow: none;
+  transform: none;
 }
 
 .chapter-images img {
@@ -675,4 +858,66 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+
+/* Ajakan Login untuk Guest di bagian Comment */
+.login-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.login-prompt p {
+  margin: 0;
+}
+
+/* Halaman Profile (desain Profile.png) */
+.profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 420px;
+  margin: 24px auto;
+  text-align: center;
+}
+
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--muted);
+}
+
+.profile-avatar .icon {
+  width: 40px;
+  height: 40px;
+  stroke-width: 1.5;
+}
+
+.profile h1 {
+  margin: 16px 0 0;
+  font-size: 1.4rem;
+  overflow-wrap: anywhere;
+}
+
+.profile p {
+  margin: 4px 0 24px;
+  overflow-wrap: anywhere;
+}
+
+/* Pengguna yang memilih "kurangi animasi" di pengaturan HP/laptop: semua animasi dimatikan */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+
+  .btn:hover,
+  .card:hover,
+  .card:hover .card-image {
+    transform: none;
+  }
 }

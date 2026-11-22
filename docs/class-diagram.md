@@ -86,6 +86,7 @@ classDiagram
     Illustration "1" *-- "1" IllustrationImage : has
     User "1" --> "0..*" Comment : writes
     Work "1" *-- "0..*" Comment : has
+    Chapter "1" *-- "0..*" Comment : has
     User "1" --> "0..*" Like : gives
     Work "1" *-- "0..*" Like : receives
     User "1" --> "0..*" Report : submits
@@ -115,18 +116,19 @@ classDiagram
 - **Ilustrasi tidak punya sampul terpisah.** Thumbnail ilustrasi adalah preview dari `IllustrationImage.file_url` itu sendiri, jadi tidak ada kolom thumbnail di `Illustration`.
 - `ComicImage.position` menentukan urutan baca dan diatur uploader.
 - `Chapter.published_at` dipakai bagian "Bab Baru" di beranda, `Work.published_at` dipakai "Komik Baru" dan "Ilustrasi Terbaru".
-- `Comment` dan `Like` menempel ke `Work` (komik atau ilustrasi), bukan ke `Chapter`.
+- `Like` menempel ke `Work` (komik atau ilustrasi), bukan ke `Chapter`.
+- `Comment` selalu menempel ke `Work`. Kalau Comment ditulis di halaman baca bab, ia juga menempel ke `Chapter` itu (`chapter` terisi); Comment untuk karya `chapter`-nya kosong.
 - Satu pengguna hanya boleh punya **satu** `Like` per `Work` (unik pada pasangan pengguna dan karya). Like bisa dibatalkan (Unlike) dengan menghapus barisnya.
 - `Comment.content` berupa teks biasa, 1-500 karakter, tanpa balasan.
 - File gambar (sampul, gambar bab, gambar ilustrasi) hanya PNG, JPG, JPEG.
 - Kardinalitas berlaku untuk karya yang sudah dipublikasikan.
 - ID bertipe UUID. SQLite tidak punya tipe UUID, jadi simpan sebagai teks.
 - Menghapus `Work` ikut menghapus `Chapter`, data gambar, sampul, `Comment`, `Like`, dan `Report` terkait (serta file gambarnya di penyimpanan).
-- Fitur di luar MVP (profil, Fav, balasan Comment, Like pada Comment, notifikasi) tidak ada di model ini.
+- Fitur di luar MVP (foto profil, Fav, balasan Comment, Like pada Comment, notifikasi) tidak ada di model ini. Halaman Profile hanya menampilkan data `User` yang sudah ada.
 
 ## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
 1. `User.role` disimpan di database (READER, UPLOADER, ADMIN). Guest tidak disimpan.
 2. `Report` menunjuk ke `Work`, bukan ke bab atau comment. Alur: status `OPEN`, lalu `RESOLVED` setelah ditangani Admin.
 3. Sampul wajib diisi saat komik baru dibuat, dan uploader bisa menggantinya lewat Edit. Format PNG, JPG, JPEG.
 4. Login memakai `campus_email` dan password.
-5. `Comment` dan `Like` menempel ke karya (bukan per bab). Desain referensi menaruh Comment di halaman baca bab, tapi satu model untuk komik dan ilustrasi lebih sederhana.
+5. `Like` menempel ke karya (bukan per bab). `Comment` bisa per karya atau per bab (keputusan pemilik setelah MVP).

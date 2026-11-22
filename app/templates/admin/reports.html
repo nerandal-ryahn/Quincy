@@ -14,7 +14,7 @@
       {% for report in reports %}
         <li class="report">
           <div class="comment-header">
-            <a href="{{ work_url(report.work) }}"><strong>{{ report.work.title }}</strong></a>
+            <strong>{{ report.work.title }}</strong>
             <span class="muted">{{ report.created_at | time_ago }}</span>
           </div>
           <p class="muted">
@@ -22,10 +22,13 @@
             · dilaporkan @{{ report.reporter.username }}
           </p>
           <p class="report-reason">{{ report.reason }}</p>
-          <form method="post" action="{{ url_for('admin.resolve_report', report_id=report.id) }}">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="btn btn-secondary btn-small">Tandai selesai</button>
-          </form>
+          <div class="work-actions">
+            <a class="btn btn-primary btn-small" href="{{ work_url(report.work) }}">Lihat karya</a>
+            <form method="post" action="{{ url_for('admin.resolve_report', report_id=report.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-secondary btn-small">Tandai selesai</button>
+            </form>
+          </div>
         </li>
       {% endfor %}
     </ul>

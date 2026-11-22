@@ -1,11 +1,10 @@
-// Tombol Log Out di navbar membuka dialog konfirmasi.
+// Tombol Log Out (di navbar dan di halaman Profile) membuka dialog konfirmasi.
 // Tombol Cancel di dalam dialog menutupnya sendiri lewat formmethod="dialog", tanpa JS.
-const logoutButton = document.getElementById("logout-button");
-if (logoutButton) {
-  logoutButton.addEventListener("click", () => {
+document.querySelectorAll("[data-logout]").forEach((button) => {
+  button.addEventListener("click", () => {
     document.getElementById("logout-dialog").showModal();
   });
-}
+});
 
 // Penghitung karakter Comment ("12 / 500").
 const commentBox = document.querySelector("textarea[data-counter]");

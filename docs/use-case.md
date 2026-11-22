@@ -25,7 +25,8 @@ flowchart LR
         UC8(["Upload ilustrasi"])
         UC10(["Upload bab lanjutan"])
         UC15(["Like karya"])
-        UC16(["Comment pada karya"])
+        UC16(["Comment pada karya atau bab"])
+        UC18(["Lihat Profile"])
         UC17(["Delete comment"])
         UC9(["Report karya"])
         UC11(["Edit karya"])
@@ -34,7 +35,7 @@ flowchart LR
     end
 
     Guest --- UC1 & UC2 & UC3 & UC14 & UC4 & UC5
-    Reader & Admin --- UC1 & UC2 & UC3 & UC14 & UC6
+    Reader & Admin --- UC1 & UC2 & UC3 & UC14 & UC6 & UC18
     Reader --- UC7 & UC8 & UC15 & UC16 & UC17 & UC9
     Uploader --- UC10 & UC11 & UC12
     Admin --- UC11 & UC12 & UC17 & UC13
@@ -43,7 +44,7 @@ flowchart LR
     classDef read fill:#f4f8ff,stroke:#3b5b92,color:#1a2740
     classDef write fill:#e9f6ef,stroke:#1f7a4d,color:#1a2740
     class Guest,Reader,Uploader,Admin actor
-    class UC1,UC2,UC3,UC14,UC4,UC5,UC6 read
+    class UC1,UC2,UC3,UC14,UC4,UC5,UC6,UC18 read
     class UC7,UC8,UC10,UC15,UC16,UC17,UC9,UC11,UC12,UC13 write
 ```
 
@@ -58,11 +59,12 @@ flowchart LR
 | Sign Up | Ya (hanya email kampus) | - | - | - |
 | Login | Ya (hanya email kampus) | - | - | - |
 | Log Out | - | Ya | Ya | Ya |
+| Lihat Profile | - | Ya | Ya | Ya |
 | Upload komik baru (dengan sampul) | - | Ya | Ya | - |
 | Upload ilustrasi | - | Ya | Ya | - |
 | Upload bab lanjutan | - | - | Ya (komik sendiri) | - |
 | Like karya | - | Ya | Ya | - |
-| Comment pada karya | - | Ya | Ya | - |
+| Comment pada karya atau bab | - | Ya | Ya | - |
 | Delete comment | - | Ya (comment sendiri) | Ya (comment sendiri) | Ya (semua comment) |
 | Report karya | - | Ya | Ya | - |
 | Edit karya | - | - | Ya (karya sendiri) | Ya (semua karya) |
@@ -80,7 +82,8 @@ Catatan tabel: "-" pada Sign Up/Login berarti aktor itu sudah login. Akun Admin 
 | Search karya | `sequence-search.md` |
 | Upload komik baru, Upload ilustrasi, Upload bab lanjutan | `activity-upload.md`, `sequence-upload.md` |
 | Like karya | `sequence-like.md` |
-| Comment pada karya, Delete comment | `sequence-comment.md` |
+| Comment pada karya atau bab, Delete comment | `sequence-comment.md` |
+| Lihat Profile | `business-rules.md` bagian 11 |
 | Edit karya | `sequence-edit.md` |
 | Delete karya | `sequence-delete.md` |
 | Report karya, Tangani laporan | `sequence-report.md` |
@@ -93,13 +96,13 @@ Catatan tabel: "-" pada Sign Up/Login berarti aktor itu sudah login. Akun Admin 
 - Dua jenis karya: **Komik** (1-20 gambar per bab, plus sampul yang dikirim uploader terpisah) dan **Ilustrasi** (tepat 1 gambar, thumbnail = preview gambar itu sendiri). Urutan gambar diatur uploader.
 - Semua use case di sisi hijau memerlukan login.
 - Tidak boleh ada role selain empat di atas kecuali diminta pemilik proyek.
-- Fitur di luar diagram ini (contoh: Login dengan Google, Fav, profil, pengaturan) tidak dibuat.
+- Fitur di luar diagram ini (contoh: Login dengan Google, Fav, pengaturan, foto profil) tidak dibuat.
 
 ## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
 1. Reader otomatis menjadi Uploader saat Upload pertamanya berhasil. Peran disimpan di `User.role` dan tidak kembali ke Reader walau semua karyanya dihapus.
 2. Admin tidak Upload, Like, atau Comment (hanya moderasi). Akun Admin dibuat manual oleh pemilik proyek, bukan lewat Sign Up.
 3. Report hanya bisa dibuat Reader dan Uploader. Admin menangani laporan: melihat daftar laporan, membuka karya yang dilaporkan, lalu Delete karya atau menandai laporan selesai. Report hanya untuk karya, bukan untuk comment.
-4. Comment, Like, dan Search masuk MVP (keputusan pemilik). Detailnya (Comment dan Like menempel ke **karya**, bukan ke bab, Comment tanpa balasan, Like hanya untuk karya) diputuskan tim, lihat `business-rules.md`.
+4. Comment, Like, dan Search masuk MVP (keputusan pemilik). Detailnya (Like menempel ke **karya**, Comment ke karya atau ke satu bab (keputusan pemilik setelah MVP), Comment tanpa balasan) diputuskan tim, lihat `business-rules.md`.
 5. Log Out ditambahkan karena fitur login pasti memerlukan logout.
 6. "Delete karya" menghapus seluruh karya beserta sampul, bab, gambar, Comment, Like, dan laporan terkait. Hapus satu bab belum ada. "Edit karya" mencakup judul, deskripsi, ganti sampul (komik), serta mengganti, menyusun ulang, menambah, atau menghapus gambar dalam batas 1-20 per bab (komik) atau mengganti gambar (ilustrasi).
 7. Halaman pertama saat web dibuka adalah **Beranda** (tanpa login wall). Guest langsung bisa membaca, dan tombol Login / Sign Up tersedia di Beranda.

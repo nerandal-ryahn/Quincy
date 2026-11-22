@@ -114,6 +114,7 @@ class Chapter(db.Model):
         cascade="all, delete-orphan",
         order_by="ComicImage.position",
     )
+    comments = db.relationship("Comment", back_populates="chapter", cascade="all, delete-orphan")
 
 
 class ComicImage(db.Model):
@@ -147,15 +148,21 @@ class IllustrationImage(db.Model):
 
 class Comment(db.Model):
     __tablename__ = "comments"
-    __table_args__ = (db.Index("ix_comments_work_created", "work_id", "created_at"),)
+    __table_args__ = (
+        db.Index("ix_comments_work_created", "work_id", "created_at"),
+        db.Index("ix_comments_chapter_created", "chapter_id", "created_at"),
+    )
 
     id = db.Column(db.String(36), primary_key=True, default=new_id)
     work_id = db.Column(db.String(36), db.ForeignKey("works.id", ondelete="CASCADE"), nullable=False)
+    # Kosong = Comment untuk karya, terisi = Comment untuk bab itu (work_id tetap diisi komiknya).
+    chapter_id = db.Column(db.String(36), db.ForeignKey("chapters.id", ondelete="CASCADE"))
     user_id = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False)
     content = db.Column(db.String(500), nullable=False)
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
 
     work = db.relationship("Work", back_populates="comments")
+    chapter = db.relationship("Chapter", back_populates="comments")
     user = db.relationship("User")
 
 

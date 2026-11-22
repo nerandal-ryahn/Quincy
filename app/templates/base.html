@@ -7,42 +7,53 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+  {% from "_icons.html" import icon %}
   {# Satu link menu: ikon di atas teks. Dipakai untuk bar bawah (HP) dan navbar atas (laptop). #}
-  {% macro nav_link(endpoint, label, active, icon) %}
-    <a class="nav-link{{ ' is-active' if active }}" href="{{ url_for(endpoint) }}"
+  {% macro nav_link(endpoint, label, active, icon_name, extra_class='') %}
+    <a class="nav-link{{ ' ' ~ extra_class if extra_class }}{{ ' is-active' if active }}" href="{{ url_for(endpoint) }}"
        {% if active %}aria-current="page"{% endif %}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">{{ icon | safe }}</svg>
+      {{ icon(icon_name) }}
       <span>{{ label }}</span>
     </a>
   {% endmacro %}
 
   {% set endpoint = request.endpoint or '' %}
   <header class="navbar">
-    <a class="navbar-brand" href="{{ url_for('main.index') }}">Quincy</a>
+    {# navbar-inner: isi navbar selebar konten halaman, jadi kiri-kanannya menjorok ke dalam di layar lebar. #}
+    <div class="navbar-inner">
+      <a class="navbar-brand" href="{{ url_for('main.index') }}">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Quincy" width="242" height="256">
+      </a>
 
-    {# Desain: bar menu di bawah layar HP. Tab Profil di desain tidak dibuat (tidak ada di use case). #}
-    <nav class="nav-links" aria-label="Menu utama">
-      {{ nav_link('main.index', 'Home', endpoint == 'main.index',
-                  '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>') }}
-      {{ nav_link('main.search', 'Search', endpoint == 'main.search',
-                  '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>') }}
-      {% if g.user and g.user.role.name == 'ADMIN' %}
-        {{ nav_link('admin.reports', 'Laporan', endpoint.startswith('admin.'),
-                    '<path d="M5 21V4h11l-2 4 2 4H5"/>') }}
-      {% elif g.user %}
-        {{ nav_link('upload.index', 'Upload', endpoint.startswith('upload.'),
-                    '<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>') }}
-      {% endif %}
-    </nav>
+      {# HP: bar menu di bawah layar. Laptop: pindah ke navbar atas, Search diganti kotak Search di kanan. #}
+      <nav class="nav-links" aria-label="Menu utama">
+        {{ nav_link('main.index', 'Home', endpoint == 'main.index', 'home') }}
+        {{ nav_link('main.search', 'Search', endpoint == 'main.search', 'search', 'nav-link-search') }}
+        {% if g.user and g.user.role.name == 'ADMIN' %}
+          {{ nav_link('admin.reports', 'Laporan', endpoint.startswith('admin.'), 'flag') }}
+        {% elif g.user %}
+          {{ nav_link('upload.index', 'Upload', endpoint.startswith('upload.'), 'upload') }}
+        {% endif %}
+      </nav>
 
-    <div class="navbar-actions">
-      {% if g.user %}
-        <span class="navbar-user">{{ g.user.username }}</span>
-        <button type="button" id="logout-button" class="btn btn-secondary">Log Out</button>
-      {% else %}
-        <a class="btn btn-secondary" href="{{ url_for('auth.login') }}">Login</a>
-        <a class="btn btn-primary" href="{{ url_for('auth.signup') }}">Sign Up</a>
-      {% endif %}
+      {# Kotak Search (laptop saja). Enter langsung membuka halaman Search. #}
+      <form class="navbar-search" method="get" action="{{ url_for('main.search') }}" role="search">
+        {{ icon('search') }}
+        <input type="search" name="q" maxlength="100" placeholder="Search" aria-label="Cari komik atau ilustrasi"
+               value="{{ request.args.get('q', '') if endpoint == 'main.search' }}">
+      </form>
+
+      <div class="navbar-actions">
+        {% if g.user %}
+          <a class="avatar{{ ' is-active' if endpoint == 'auth.profile' }}" href="{{ url_for('auth.profile') }}"
+             aria-label="Profile @{{ g.user.username }}" title="@{{ g.user.username }}">{{ icon('user') }}</a>
+          <button type="button" class="btn btn-secondary" data-logout>{{ icon('logout') }}<span>Log Out</span></button>
+        {% else %}
+          {# Login dan Sign Up tetap tampil bersamaan; hanya gaya dan ikonnya yang mengikuti referensi. #}
+          <a class="btn btn-secondary" href="{{ url_for('auth.login') }}">{{ icon('login') }}<span>Login</span></a>
+          <a class="btn btn-primary" href="{{ url_for('auth.signup') }}">{{ icon('user-plus') }}<span>Sign Up</span></a>
+        {% endif %}
+      </div>
     </div>
   </header>
 

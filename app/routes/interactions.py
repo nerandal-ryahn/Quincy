@@ -4,8 +4,8 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.accounts import login_required
-from app.models import Comment, Like, Report, UserRole, Work, db
-from app.routes.read import render_work, work_url
+from app.models import Comic, Comment, Like, Report, UserRole, Work, db
+from app.routes.read import chapter_url, get_chapter_or_404, render_chapter, render_work, work_url
 
 bp = Blueprint("interactions", __name__)
 
@@ -13,14 +13,35 @@ MAX_COMMENT_LENGTH = 500  # business-rules.md bagian 5
 MAX_REPORT_LENGTH = 500  # business-rules.md bagian 9
 
 
-def require_reader(work):
+def require_reader(work, back_url=None):
     """Like, Comment, dan Report hanya untuk Reader dan Uploader (Admin tidak, business-rules.md bagian 2)."""
     if g.user is None:
         # abort(redirect) menghentikan route dan langsung mengirim redirect.
-        # next = halaman karya, bukan URL POST ini (URL POST tidak bisa dibuka lewat GET).
-        abort(redirect(url_for("auth.login", next=work_url(work))))
+        # next = halaman asal (karya atau bab), bukan URL POST ini (URL POST tidak bisa dibuka lewat GET).
+        abort(redirect(url_for("auth.login", next=back_url or work_url(work))))
     if g.user.role == UserRole.ADMIN:
         abort(403)
+
+
+def read_comment_content():
+    """Ambil isi Comment dari form. Hasil: (isi, pesan kesalahan atau None)."""
+    # Browser mengirim baris baru sebagai \r\n; disamakan jadi \n supaya hitungan 500 karakter adil.
+    content = request.form.get("content", "").replace("\r\n", "\n").strip()
+    if not 1 <= len(content) <= MAX_COMMENT_LENGTH:
+        return content, f"Comment wajib diisi, maksimal {MAX_COMMENT_LENGTH} karakter."
+    return content, None
+
+
+def save_comment(comment):
+    """Simpan Comment. Hasil: True kalau berhasil."""
+    try:
+        db.session.add(comment)
+        db.session.commit()
+        return True
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Comment gagal dikirim karena ada gangguan di server. Coba lagi.")
+        return False
 
 
 @bp.route("/works/<work_id>/like", methods=["POST"])
@@ -48,20 +69,27 @@ def add_comment(work_id):
     work = db.get_or_404(Work, work_id)
     require_reader(work)
 
-    # Browser mengirim baris baru sebagai \r\n; disamakan jadi \n supaya hitungan 500 karakter adil.
-    content = request.form.get("content", "").replace("\r\n", "\n").strip()
-    if not 1 <= len(content) <= MAX_COMMENT_LENGTH:
-        error = f"Comment wajib diisi, maksimal {MAX_COMMENT_LENGTH} karakter."
+    content, error = read_comment_content()
+    if error:
         return render_work(work, comment_text=content, comment_error=error), 400
-
-    try:
-        db.session.add(Comment(work=work, user_id=g.user.id, content=content))
-        db.session.commit()
-    except SQLAlchemyError:
-        db.session.rollback()
-        flash("Comment gagal dikirim karena ada gangguan di server. Coba lagi.")
+    if not save_comment(Comment(work=work, user_id=g.user.id, content=content)):
         return render_work(work, comment_text=content, retry=True), 500
     return redirect(work_url(work, _anchor="comments"))
+
+
+@bp.route("/comics/<comic_id>/chapters/<int:chapter_number>/comments", methods=["POST"])
+def add_chapter_comment(comic_id, chapter_number):
+    comic = db.get_or_404(Comic, comic_id)
+    chapter = get_chapter_or_404(comic, chapter_number)
+    require_reader(comic, back_url=chapter_url(chapter))
+
+    content, error = read_comment_content()
+    if error:
+        return render_chapter(chapter, comment_text=content, comment_error=error), 400
+    # work_id tetap diisi komiknya, supaya Delete komik ikut menghapus Comment bab.
+    if not save_comment(Comment(work=comic, chapter=chapter, user_id=g.user.id, content=content)):
+        return render_chapter(chapter, comment_text=content, retry=True), 500
+    return redirect(chapter_url(chapter, _anchor="comments"))
 
 
 @bp.route("/comments/<comment_id>/delete", methods=["POST"])
@@ -72,14 +100,18 @@ def delete_comment(comment_id):
     if comment.user_id != g.user.id and g.user.role != UserRole.ADMIN:
         abort(403)
 
-    work = comment.work
+    # Kembali ke halaman asal Comment: halaman bab atau halaman karya. Dihitung sebelum Comment dihapus.
+    if comment.chapter:
+        back_url = chapter_url(comment.chapter, _anchor="comments")
+    else:
+        back_url = work_url(comment.work, _anchor="comments")
     try:
         db.session.delete(comment)
         db.session.commit()
     except SQLAlchemyError:
         db.session.rollback()
         flash("Comment gagal dihapus karena ada gangguan di server. Coba lagi.")
-    return redirect(work_url(work, _anchor="comments"))
+    return redirect(back_url)
 
 
 @bp.route("/works/<work_id>/report", methods=["GET", "POST"])

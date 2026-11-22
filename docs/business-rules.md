@@ -79,9 +79,9 @@ Jika uploader sering ditolak karena 5 MB per gambar terlalu kecil, naikkan angka
 | Aturan | Sumber |
 |---|---|
 | Comment masuk MVP. Hanya Reader dan Uploader yang bisa Comment. | Pemilik |
-| Comment menempel ke karya (komik atau ilustrasi), bukan ke bab. | Tim |
+| Comment bisa untuk karya (di halaman komik atau ilustrasi) atau untuk satu bab komik (di halaman baca bab). Keduanya terpisah: Comment bab hanya tampil di bab itu, tidak di halaman komik. | Pemilik (Comment per bab) |
 | Isi: teks biasa, 1-500 karakter, tanpa balasan, tanpa edit. | Tim (500 karakter mengikuti desain referensi) |
-| Daftar Comment: terbaru dulu, 20 per halaman. | Tim |
+| Daftar Comment (karya maupun bab): terbaru dulu, 20 per halaman. | Tim |
 | Delete comment: penulis untuk Comment sendiri, Admin untuk semua Comment. | Tim |
 
 ## 6. Like
@@ -127,5 +127,12 @@ Aturan teks yang tampil ke pengguna:
 - Aksi ringan (Like, Comment) tidak memakai banner `Success!`, hanya `Failed!` bila gagal.
 - Kesalahan validasi isian dan teks lain berbahasa Indonesia.
 
-## 11. Di luar MVP (jangan dibuat)
-Login dengan Google, Fav, halaman profil, halaman Pengaturan, balasan Comment, Like pada Comment, Comment per bab, notifikasi, draft karya, hapus satu bab, verifikasi email lewat link, Report untuk Comment.
+## 11. Profile
+
+| Aturan | Sumber |
+|---|---|
+| Pengguna yang login (Reader, Uploader, Admin) punya halaman Profile, dibuka dari bulatan profil di navbar. | Pemilik |
+| Isi: ikon profil (tanpa foto, belum ada upload foto profil), username, email kampus, tombol Log Out. Tidak ada tombol Pengaturan. | Pemilik |
+
+## 12. Di luar MVP (jangan dibuat)
+Login dengan Google, Fav, halaman Pengaturan, foto profil, balasan Comment, Like pada Comment, notifikasi, draft karya, hapus satu bab, verifikasi email lewat link, Report untuk Comment.

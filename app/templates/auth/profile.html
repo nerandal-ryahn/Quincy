@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Profile · Quincy{% endblock %}
+
+{# Desain: docs/design/Profile.png. Tombol Pengaturan tidak dibuat (business-rules.md bagian 11). #}
+{% block content %}
+  <section class="profile">
+    <div class="profile-avatar">{{ icon('user') }}</div>
+    <h1>{{ g.user.username }}</h1>
+    <p class="muted">{{ g.user.campus_email }}</p>
+    <button type="button" class="btn btn-secondary btn-block" data-logout>{{ icon('logout') }}<span>Log Out</span></button>
+  </section>
+{% endblock %}

@@ -17,7 +17,7 @@
     <button type="submit" id="submit-button" class="btn btn-primary btn-block">Save</button>
   </form>
 
-  <p class="auth-switch"><a href="{{ url_for('edit.edit_work', work_id=comic.id) }}">Cancel</a></p>
+  <p class="auth-switch"><a class="btn btn-secondary" href="{{ url_for('edit.edit_work', work_id=comic.id) }}">Cancel</a></p>
 </section>
 {% endblock %}
 
