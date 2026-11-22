@@ -40,7 +40,14 @@ def load_logged_in_user():
 
 def is_safe_next(target):
     # Hanya terima path di web ini sendiri ("/upload"), bukan "//situs-lain.com" atau "/\situs-lain.com".
-    return target.startswith("/") and not target.startswith("//") and "\\" not in target
+    # isprintable: tolak tab/baris baru. Browser membuang tab, jadi "/<tab>/situs-lain.com" jadi "//situs-lain.com",
+    # dan baris baru di header Location membuat server error.
+    return (
+        target.startswith("/")
+        and not target.startswith("//")
+        and "\\" not in target
+        and target.isprintable()
+    )
 
 
 def redirect_to_login():

@@ -108,13 +108,14 @@ def chapter():
     chapter_title = request.form.get("chapter_title", "").strip()
     images = get_files("images")
 
+    # Hak akses dicek sebelum isian (sama seperti Edit): komik orang lain langsung 403.
+    target_comic = get_own_comic(comic_id) if comic_id else None
     errors = validate_chapter(chapter_title, images)
-    if not comic_id:
+    if target_comic is None:
         errors["comic_id"] = "Pilih komik terlebih dahulu."
     if errors:
         return jsonify(errors=errors), 400
 
-    target_comic = get_own_comic(comic_id)
     new_chapter = save_next_chapter(target_comic, chapter_title, images)
     if new_chapter is None:
         return jsonify(message=SAVE_FAILED_MESSAGE), 500
