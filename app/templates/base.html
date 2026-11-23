@@ -92,6 +92,23 @@
 
     {% block content %}{% endblock %}
   </main>
+
+  {# Footer (referensi: docs/design/footer-desktop.png). Tanpa Privacy Policy/DMCA karena Quincy tidak punya. #}
+  <footer class="footer">
+    <div class="footer-inner">
+      <a class="footer-brand" href="{{ url_for('main.index') }}">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="242" height="256">
+        <span>Quincy</span>
+      </a>
+      <a class="btn btn-secondary btn-small" href="https://github.com/nerandal-ryahn" target="_blank" rel="noopener">
+        {{ icon('github') }}<span>GitHub</span>
+      </a>
+      <p class="footer-quote">
+        “I would rather let down the world, than be let down by the world.”
+        <span>— Gu Yue Fang Yuan, Reverend Insanity</span>
+      </p>
+    </div>
+  </footer>
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>

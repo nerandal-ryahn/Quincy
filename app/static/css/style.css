@@ -1,19 +1,38 @@
-/* Warna diambil langsung dari piksel file desain di docs/design/. */
+/* Font Bebas Neue disimpan di proyek sendiri (static/fonts/, lisensi OFL), bukan dari Google Fonts,
+   supaya tetap muncul tanpa bergantung server luar.
+   font-family di sini = NAMA yang kita berikan ke file font ini (harus satu nama, bukan daftar);
+   nama itu yang lalu dipakai di font-family biasa, contohnya di .hero-title.
+   font-display: swap = teks tampil dulu dengan font cadangan, lalu berganti saat file font selesai dimuat. */
+@font-face {
+  font-family: "Bebas Neue";
+  font-style: normal;
+  font-weight: 400; /* Bebas Neue hanya punya satu ketebalan (sudah tebal dari sananya) */
+  font-display: swap;
+  src: url("../fonts/bebas-neue-latin.woff2") format("woff2");
+}
+
+/* Warna latar dan kotak diambil dari piksel screenshot referensi (docs/design/beranda-desktop.png).
+   Aksen teal dari desain mobile partner. */
 :root {
-  --bg: #141a25;
-  --surface: #202b38;
-  --surface-raised: #313d4a; /* tombol filter yang tidak aktif */
-  --text: #e8f2f3;
-  --muted: #a0b2be;
-  --border: #2c3c49;
+  --bg: #13111a;
+  --surface: #1d1b22;
+  --surface-raised: #2a2733; /* tombol filter yang tidak aktif */
+  --panel-top: #292033; /* gradasi tipis di atas kotak panel, seperti referensi */
+  --text: #f4f4f5;
+  --muted: #a1a1aa;
+  --border: #2c2935;
   --accent: #78d7cf;
+  /* Navbar teal: cukup gelap supaya teks putih tetap terbaca (kontras sekitar 4.9:1) */
+  --nav-bg: #0b7f76;
+  --nav-bg-dark: #065a53;
+  --nav-hover: rgb(255 255 255 / 18%);
+  --nav-glow: rgb(255 255 255 / 30%);
   --count: #f3bc82; /* oranye untuk angka jumlah: "6 karya", "3 bab tersedia", jumlah Like */
   --success: #34d399;
   --error: #f87171;
   --accent-glow: rgb(120 215 207 / 30%); /* cahaya lembut saat hover */
-  --accent-soft: rgb(120 215 207 / 14%);
   --bottom-nav-height: 64px;
-  --page-width: 960px; /* lebar konten; navbar ikut supaya sejajar */
+  --page-width: 1312px; /* lebar konten 1280px + jarak tepi 16px, seperti referensi; navbar ikut supaya sejajar */
   --ease: 0.22s ease;
 }
 
@@ -26,7 +45,11 @@
   display: none !important;
 }
 
+/* flex + min-height: di halaman pendek footer tetap menempel di dasar layar, bukan menggantung di tengah */
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
   margin: 0;
   background: var(--bg);
   color: var(--text);
@@ -53,8 +76,7 @@ a {
 }
 
 .navbar {
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--nav-bg);
 }
 
 .navbar-inner {
@@ -79,10 +101,10 @@ a {
   gap: 8px;
   height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
   padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); /* safe-area: tidak tertutup garis home iPhone */
-  border-top: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--nav-bg);
 }
 
+/* Menu halaman yang sedang dibuka sengaja tidak diberi kotak (keputusan pemilik). */
 .nav-link {
   display: flex;
   flex-direction: column;
@@ -90,9 +112,9 @@ a {
   justify-content: center;
   gap: 2px;
   border-radius: 12px;
-  color: var(--muted);
+  color: #fff;
   font-size: 0.8rem;
-  transition: background-color var(--ease), box-shadow var(--ease), color var(--ease);
+  transition: background-color var(--ease), box-shadow var(--ease);
 }
 
 .nav-link .icon {
@@ -100,17 +122,10 @@ a {
   height: 22px;
 }
 
-/* Hover: kotak menu yang ditunjuk menyala lembut */
+/* Hover di atas navbar teal: kotak putih transparan yang menyala lembut */
 .nav-link:hover {
-  background: var(--accent-soft);
-  box-shadow: 0 0 0 1px var(--accent-glow), 0 0 14px var(--accent-glow);
-  color: #fff;
-}
-
-.nav-link.is-active {
-  background: var(--accent);
-  color: var(--bg);
-  font-weight: 600;
+  background: var(--nav-hover);
+  box-shadow: 0 0 0 1px var(--nav-glow), 0 0 16px var(--nav-glow);
 }
 
 /* Supaya bagian bawah halaman tidak tertutup bar menu */
@@ -131,7 +146,38 @@ body {
 }
 
 .navbar-brand:hover {
-  filter: drop-shadow(0 0 6px var(--accent-glow));
+  filter: drop-shadow(0 0 6px #fff);
+}
+
+/* Tombol di atas navbar teal (pola referensi: tombol terang transparan + tombol gelap) */
+.navbar .btn-secondary {
+  border-color: transparent;
+  background: var(--nav-hover);
+  color: #fff;
+}
+
+.navbar .btn-primary {
+  border-color: transparent;
+  background: var(--nav-bg-dark);
+  color: #fff;
+}
+
+.navbar .btn:hover {
+  border-color: var(--nav-glow);
+  box-shadow: 0 4px 16px var(--nav-glow);
+}
+
+.navbar .btn-secondary:hover {
+  background: rgb(255 255 255 / 28%);
+}
+
+.navbar .btn-primary:hover {
+  background: #04443f;
+}
+
+/* Garis fokus keyboard di navbar putih, karena teal tidak kelihatan di atas teal */
+.navbar :focus-visible {
+  outline-color: #fff;
 }
 
 /* Kotak Search hanya di laptop; di HP Search ada di bar bawah */
@@ -180,17 +226,17 @@ body {
     width: 240px;
     height: 40px;
     padding: 0 12px;
-    border: 1px solid var(--border);
+    border: 1px solid transparent;
     border-radius: 10px;
-    background: var(--bg);
+    background: var(--bg); /* kotak gelap di atas navbar berwarna, seperti referensi */
     color: var(--muted);
     transition: border-color var(--ease), box-shadow var(--ease);
   }
 
   .navbar-search:hover,
   .navbar-search:focus-within {
-    border-color: var(--accent);
-    box-shadow: 0 0 12px var(--accent-glow);
+    border-color: #fff;
+    box-shadow: 0 0 14px var(--nav-glow);
   }
 
   /* Garis fokus dipindah ke kotaknya (focus-within di atas), jadi tetap kelihatan saat diketik */
@@ -207,13 +253,27 @@ body {
 
 /* Mobile-first: penuh di HP, dibatasi lebarnya di layar besar supaya tetap rapi. */
 .container {
-  max-width: 960px;
+  flex: 1; /* isi halaman mengisi sisa tinggi, footer terdorong ke bawah */
+  width: 100%;
+  max-width: var(--page-width);
   margin: 0 auto;
   padding: 16px;
 }
 
+/* Judul beranda gaya poster (Bebas Neue), supaya tidak generik. Font cadangan kalau file gagal dimuat: Impact/sans-serif. */
+.hero-title {
+  font-family: "Bebas Neue", Impact, sans-serif;
+  font-size: clamp(2.4rem, 6vw, 4rem); /* mengecil di HP */
+  font-weight: 400; /* jangan bold: Bebas Neue tidak punya versi lebih tebal, kalau dipaksa hasilnya jelek */
+  letter-spacing: 0.02em; /* huruf Bebas Neue rapat, sedikit diberi jarak supaya enak dibaca */
+  line-height: 1.05;
+  text-align: center;
+}
+
+
 .muted {
   color: var(--muted);
+  text-align:center;
 }
 
 .alert {
@@ -250,9 +310,9 @@ body {
   place-items: center;
   width: 40px;
   height: 40px;
-  border: 2px solid var(--border);
+  border: 2px solid var(--nav-glow);
   border-radius: 50%;
-  background: var(--surface-raised);
+  background: var(--nav-bg-dark);
   color: #fff;
   transition: border-color var(--ease), box-shadow var(--ease);
 }
@@ -262,10 +322,9 @@ body {
   height: 22px;
 }
 
-.avatar:hover,
-.avatar.is-active {
-  border-color: var(--accent);
-  box-shadow: 0 0 12px var(--accent-glow);
+.avatar:hover {
+  border-color: #fff;
+  box-shadow: 0 0 14px var(--nav-glow);
 }
 
 /* Tombol (warna mengikuti desain Login). Semua tombol punya animasi hover yang sama. */
@@ -524,12 +583,12 @@ body {
   gap: 12px;
 }
 
-/* Kotak panel tiap daftar di beranda; judul dipisah garis tipis dari kartunya */
+/* Kotak panel tiap daftar di beranda; judul dipisah garis tipis dari kartunya.
+   Gradasi tipis di bagian atas meniru panel "Trending Comics" di referensi. */
 .panel {
   padding: 16px;
-  border: 1px solid var(--border);
   border-radius: 14px;
-  background: var(--surface);
+  background: linear-gradient(180deg, var(--panel-top) 0%, var(--surface) 45%);
 }
 
 .panel .section-header {
@@ -543,9 +602,21 @@ body {
   font-size: 1.2rem;
 }
 
-/* Kartu di dalam panel diberi warna lebih gelap supaya tidak menyatu dengan panelnya */
+/* Kartu di dalam panel tanpa kotak (seperti referensi: sampul + judul langsung di atas panel).
+   Bingkainya baru muncul saat hover. */
 .panel .card {
-  background: var(--bg);
+  border-color: transparent;
+  background: transparent;
+}
+
+.panel .card-title,
+.panel .card-meta {
+  padding-right: 2px;
+  padding-left: 2px;
+}
+
+.panel .card-image {
+  border-radius: 8px;
 }
 
 @media (min-width: 768px) {
@@ -603,7 +674,7 @@ body {
 }
 
 .filter:hover {
-  background: #3d4a58;
+  background: #36323f;
   box-shadow: 0 0 12px var(--accent-glow);
 }
 
@@ -907,6 +978,60 @@ body {
 .profile p {
   margin: 4px 0 24px;
   overflow-wrap: anywhere;
+}
+
+/* Footer (referensi: footer-desktop.png): rata tengah, garis tipis di atas, garis pemisah sebelum kutipan */
+.footer {
+  margin-top: 48px;
+  border-top: 1px solid #312f40;
+  background: var(--surface);
+}
+
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+  font-size: 1.25rem;
+  font-weight: 700;
+  transition: filter var(--ease);
+}
+
+.footer-brand img {
+  width: auto;
+  height: 40px;
+}
+
+.footer-brand:hover {
+  filter: drop-shadow(0 0 6px var(--accent-glow));
+}
+
+.footer-quote {
+  align-self: stretch;
+  margin: 8px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid #343239;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.footer-quote span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.85rem;
+  font-style: normal;
 }
 
 /* Pengguna yang memilih "kurangi animasi" di pengaturan HP/laptop: semua animasi dimatikan */
