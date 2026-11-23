@@ -81,18 +81,26 @@ def create_app(test_config=None):
     return app
 
 
+# Kolom yang ditambahkan setelah MVP: (tabel, kolom, perintah SQL yang dijalankan kalau kolomnya belum ada).
+NEW_COLUMNS = [
+    ("comments", "chapter_id", [  # Comment per bab (database.md, tabel comments)
+        "ALTER TABLE comments ADD COLUMN chapter_id VARCHAR(36) REFERENCES chapters (id) ON DELETE CASCADE",
+        "CREATE INDEX IF NOT EXISTS ix_comments_chapter_created ON comments (chapter_id, created_at)",
+    ]),
+    ("reports", "chapter_id", [  # Report per bab (database.md, tabel reports)
+        "ALTER TABLE reports ADD COLUMN chapter_id VARCHAR(36) REFERENCES chapters (id) ON DELETE CASCADE",
+    ]),
+]
+
+
 def add_missing_columns():
     """create_all() tidak menambah kolom ke tabel yang sudah ada, jadi kolom baru ditambahkan di sini sekali saja.
 
     Teks SQL-nya tetap (bukan dari input user), jadi aman.
     """
-    columns = [column["name"] for column in inspect(db.engine).get_columns("comments")]
-    if "chapter_id" not in columns:  # Comment per bab (database.md, tabel comments)
-        with db.engine.begin() as connection:
-            connection.execute(text(
-                "ALTER TABLE comments ADD COLUMN chapter_id VARCHAR(36) "
-                "REFERENCES chapters (id) ON DELETE CASCADE"
-            ))
-            connection.execute(text(
-                "CREATE INDEX IF NOT EXISTS ix_comments_chapter_created ON comments (chapter_id, created_at)"
-            ))
+    for table, column, statements in NEW_COLUMNS:
+        existing = [c["name"] for c in inspect(db.engine).get_columns(table)]
+        if column not in existing:
+            with db.engine.begin() as connection:
+                for statement in statements:
+                    connection.execute(text(statement))

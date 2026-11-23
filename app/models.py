@@ -115,6 +115,7 @@ class Chapter(db.Model):
         order_by="ComicImage.position",
     )
     comments = db.relationship("Comment", back_populates="chapter", cascade="all, delete-orphan")
+    reports = db.relationship("Report", back_populates="chapter", cascade="all, delete-orphan")
 
 
 class ComicImage(db.Model):
@@ -185,10 +186,13 @@ class Report(db.Model):
 
     id = db.Column(db.String(36), primary_key=True, default=new_id)
     work_id = db.Column(db.String(36), db.ForeignKey("works.id", ondelete="CASCADE"), nullable=False)
+    # Kosong = Report untuk karya, terisi = Report untuk bab itu (work_id tetap diisi komiknya).
+    chapter_id = db.Column(db.String(36), db.ForeignKey("chapters.id", ondelete="CASCADE"))
     reporter_id = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False)
     reason = db.Column(db.String(500), nullable=False)
     status = db.Column(db.Enum(ReportStatus), nullable=False, default=ReportStatus.OPEN)
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
 
     work = db.relationship("Work", back_populates="reports")
+    chapter = db.relationship("Chapter", back_populates="reports")
     reporter = db.relationship("User")

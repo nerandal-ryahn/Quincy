@@ -115,7 +115,7 @@ Jika uploader sering ditolak karena 5 MB per gambar terlalu kecil, naikkan angka
 | Aturan | Sumber |
 |---|---|
 | Report diteruskan ke Admin. Semua pengguna yang login bisa Report (Reader dan Uploader). | Pemilik |
-| Report untuk karya (bukan untuk Comment). Isi alasan: 1-500 karakter. | Tim |
+| Report untuk karya (dari halaman karya) atau untuk satu bab komik (dari halaman baca bab). Bukan untuk Comment. Isi alasan: 1-500 karakter. | Tim (karya), Pemilik (per bab) |
 | Satu pengguna boleh melaporkan karya yang sama lebih dari sekali. | Tim |
 | Status laporan: `OPEN` lalu `RESOLVED`. Admin bisa Delete karya atau menandai laporan selesai. Halaman laporan menampilkan yang `OPEN`, terbaru dulu. | Tim |
 

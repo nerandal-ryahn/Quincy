@@ -30,6 +30,7 @@ erDiagram
     works ||--o{ likes : receives
     users ||--o{ reports : submits
     works ||--o{ reports : receives
+    chapters ||--o{ reports : receives
 
     users {
         string id PK
@@ -83,6 +84,7 @@ erDiagram
     reports {
         string id PK
         string work_id FK
+        string chapter_id FK
         string reporter_id FK
         string reason
         string status
@@ -172,6 +174,7 @@ Batasan unik: (`work_id`, `user_id`), jadi satu pengguna hanya punya satu Like p
 |---|---|---|
 | `id` | teks (UUID) | primary key |
 | `work_id` | teks | foreign key ke `works.id`, hapus berantai |
+| `chapter_id` | teks | foreign key ke `chapters.id`, hapus berantai, **boleh kosong**. Kosong = Report untuk karya, terisi = Report untuk bab itu (bab dari karya `work_id`). Ditambahkan setelah MVP, otomatis ke database lama lewat `add_missing_columns`. |
 | `reporter_id` | teks | foreign key ke `users.id` |
 | `reason` | teks | 1-500 karakter |
 | `status` | teks | `OPEN` atau `RESOLVED`, default `OPEN` |

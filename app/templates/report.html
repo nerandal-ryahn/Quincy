@@ -1,22 +1,29 @@
 {% extends "base.html" %}
 
+{# Dipakai Report karya dan Report bab. Butuh: work, chapter (None untuk karya), back_url, reason. #}
 {% block title %}Report {{ work.title }} · Quincy{% endblock %}
 
 {% block content %}
 <section class="upload">
-  <h1>Report karya</h1>
-  <p class="muted">"{{ work.title }}" oleh {{ work.owner.username }}</p>
+  {% if chapter %}
+    <h1>Report bab</h1>
+    <p class="muted">"{{ work.title }}" Bab {{ chapter.chapter_number }} · {{ chapter.title }}, oleh {{ work.owner.username }}</p>
+  {% else %}
+    <h1>Report karya</h1>
+    <p class="muted">"{{ work.title }}" oleh {{ work.owner.username }}</p>
+  {% endif %}
 
-  <form class="form" method="post" action="{{ url_for('interactions.report_work', work_id=work.id) }}" novalidate>
+  {# Formulir dikirim ke URL halaman ini sendiri (Report karya atau Report bab). #}
+  <form class="form" method="post" action="{{ request.path }}" novalidate>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label for="reason">Alasan</label>
-    <p class="hint">Jelaskan kenapa karya ini perlu dicek Admin. Laporanmu hanya bisa dilihat Admin.</p>
+    <p class="hint">Jelaskan kenapa {{ 'bab' if chapter else 'karya' }} ini perlu dicek Admin. Laporanmu hanya bisa dilihat Admin.</p>
     <textarea id="reason" name="reason" rows="5" maxlength="500" data-counter="reason-counter">{{ reason }}</textarea>
     <p class="hint" id="reason-counter" aria-live="polite">{{ reason | length }} / 500</p>
     {% if error %}<p class="field-error">{{ error }}</p>{% endif %}
     <button type="submit" class="btn btn-primary btn-block">{{ 'Retry' if retry else 'Report' }}</button>
   </form>
 
-  <p class="auth-switch"><a class="btn btn-secondary" href="{{ work_url(work) }}">Cancel</a></p>
+  <p class="auth-switch"><a class="btn btn-secondary" href="{{ back_url }}">Cancel</a></p>
 </section>
 {% endblock %}

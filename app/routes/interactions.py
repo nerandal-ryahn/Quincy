@@ -116,23 +116,36 @@ def delete_comment(comment_id):
 
 @bp.route("/works/<work_id>/report", methods=["GET", "POST"])
 def report_work(work_id):
-    work = db.get_or_404(Work, work_id)
-    require_reader(work)
+    return handle_report(db.get_or_404(Work, work_id))
+
+
+@bp.route("/comics/<comic_id>/chapters/<int:chapter_number>/report", methods=["GET", "POST"])
+def report_chapter(comic_id, chapter_number):
+    comic = db.get_or_404(Comic, comic_id)
+    return handle_report(comic, get_chapter_or_404(comic, chapter_number))
+
+
+def handle_report(work, chapter=None):
+    """Formulir dan simpan Report. chapter=None: Report untuk karya; terisi: Report untuk bab itu."""
+    back_url = chapter_url(chapter) if chapter else work_url(work)  # tujuan Cancel dan setelah terkirim
+    require_reader(work, back_url=back_url)
+    page = {"work": work, "chapter": chapter, "back_url": back_url}
     if request.method == "GET":
-        return render_template("report.html", work=work, reason="")
+        return render_template("report.html", reason="", **page)
 
     reason = request.form.get("reason", "").replace("\r\n", "\n").strip()
     if not 1 <= len(reason) <= MAX_REPORT_LENGTH:
         error = f"Alasan wajib diisi, maksimal {MAX_REPORT_LENGTH} karakter."
-        return render_template("report.html", work=work, reason=reason, error=error), 400
+        return render_template("report.html", reason=reason, error=error, **page), 400
 
     try:
-        db.session.add(Report(work=work, reporter=g.user, reason=reason))  # status default OPEN
+        # work_id tetap diisi komiknya, supaya Delete komik ikut menghapus laporan bab. Status default OPEN.
+        db.session.add(Report(work=work, chapter=chapter, reporter=g.user, reason=reason))
         db.session.commit()
     except SQLAlchemyError:
         db.session.rollback()
         flash("Laporan gagal dikirim karena ada gangguan di server. Coba lagi.")
-        return render_template("report.html", work=work, reason=reason, retry=True), 500
+        return render_template("report.html", reason=reason, retry=True, **page), 500
 
     flash("Laporan terkirim dan diteruskan ke Admin. Terima kasih sudah membantu menjaga Quincy.", "success")
-    return redirect(work_url(work))
+    return redirect(back_url)

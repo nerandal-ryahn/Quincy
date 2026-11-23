@@ -28,7 +28,7 @@ flowchart LR
         UC16(["Comment pada karya atau bab"])
         UC18(["Lihat Profile"])
         UC17(["Delete comment"])
-        UC9(["Report karya"])
+        UC9(["Report karya atau bab"])
         UC11(["Edit karya"])
         UC12(["Delete karya"])
         UC13(["Tangani laporan"])
@@ -66,7 +66,7 @@ flowchart LR
 | Like karya | - | Ya | Ya | - |
 | Comment pada karya atau bab | - | Ya | Ya | - |
 | Delete comment | - | Ya (comment sendiri) | Ya (comment sendiri) | Ya (semua comment) |
-| Report karya | - | Ya | Ya | - |
+| Report karya atau bab | - | Ya | Ya | - |
 | Edit karya | - | - | Ya (karya sendiri) | Ya (semua karya) |
 | Delete karya | - | - | Ya (karya sendiri) | Ya (semua karya) |
 | Tangani laporan | - | - | - | Ya |
@@ -86,7 +86,7 @@ Catatan tabel: "-" pada Sign Up/Login berarti aktor itu sudah login. Akun Admin 
 | Lihat Profile | `business-rules.md` bagian 11 |
 | Edit karya | `sequence-edit.md` |
 | Delete karya | `sequence-delete.md` |
-| Report karya, Tangani laporan | `sequence-report.md` |
+| Report karya atau bab, Tangani laporan | `sequence-report.md` |
 
 ## Aturan peran
 - **Guest**: pengunjung tanpa akun, tidak disimpan di database. Hanya boleh membaca, melihat karya, dan Search. Tidak boleh Upload, Like, atau Comment. Email yang bukan email kampus mahasiswa tidak bisa membuat akun, jadi hanya bisa menjadi Guest.

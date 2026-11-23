@@ -6,7 +6,8 @@
   <title>{% block title %}Quincy{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+{# body_class: halaman tertentu (baca bab) bisa memberi class sendiri untuk tata letak khusus #}
+<body class="{% block body_class %}{% endblock %}">
   {% from "_icons.html" import icon %}
   {# Satu link menu: ikon di atas teks. Dipakai untuk bar bawah (HP) dan navbar atas (laptop). #}
   {% macro nav_link(endpoint, label, active, icon_name, extra_class='') %}
@@ -18,6 +19,8 @@
   {% endmacro %}
 
   {% set endpoint = request.endpoint or '' %}
+  {# block header: halaman baca bab menggantinya dengan header berisi judul komik dan nomor bab saja #}
+  {% block header %}
   <header class="navbar">
     {# navbar-inner: isi navbar selebar konten halaman, jadi kiri-kanannya menjorok ke dalam di layar lebar. #}
     <div class="navbar-inner">
@@ -56,6 +59,7 @@
       </div>
     </div>
   </header>
+  {% endblock %}
 
   {% if g.user %}
     <dialog id="logout-dialog" class="dialog" aria-labelledby="logout-title">

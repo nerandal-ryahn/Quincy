@@ -42,7 +42,8 @@ Guest yang membuka URL Upload diarahkan ke `/login?next=...`.
 | POST | `/works/<id>/comments` | Tambah Comment untuk karya | R U | `sequence-comment.md` |
 | POST | `/comics/<id>/chapters/<chapter_number>/comments` | Tambah Comment untuk satu bab | R U | `sequence-comment.md` |
 | POST | `/comments/<comment_id>/delete` | Delete comment | penulis Comment, A | `sequence-comment.md` |
-| GET, POST | `/works/<id>/report` | Formulir dan kirim Report | R U | `sequence-report.md` |
+| GET, POST | `/works/<id>/report` | Formulir dan kirim Report untuk karya | R U | `sequence-report.md` |
+| GET, POST | `/comics/<id>/chapters/<chapter_number>/report` | Formulir dan kirim Report untuk satu bab | R U | `sequence-report.md` |
 
 ## Kelola karya
 

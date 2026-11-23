@@ -91,6 +91,7 @@ classDiagram
     Work "1" *-- "0..*" Like : receives
     User "1" --> "0..*" Report : submits
     Work "1" --> "0..*" Report : receives
+    Chapter "1" --> "0..*" Report : receives
     User ..> UserRole
     Report ..> ReportStatus
 ```
@@ -128,7 +129,7 @@ classDiagram
 
 ## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
 1. `User.role` disimpan di database (READER, UPLOADER, ADMIN). Guest tidak disimpan.
-2. `Report` menunjuk ke `Work`, bukan ke bab atau comment. Alur: status `OPEN`, lalu `RESOLVED` setelah ditangani Admin.
+2. `Report` selalu menunjuk ke `Work`. Report yang dikirim dari halaman baca bab juga menunjuk ke `Chapter` itu (keputusan pemilik setelah MVP). Tidak ada Report untuk comment. Alur: status `OPEN`, lalu `RESOLVED` setelah ditangani Admin.
 3. Sampul wajib diisi saat komik baru dibuat, dan uploader bisa menggantinya lewat Edit. Format PNG, JPG, JPEG.
 4. Login memakai `campus_email` dan password.
 5. `Like` menempel ke karya (bukan per bab). `Comment` bisa per karya atau per bab (keputusan pemilik setelah MVP).

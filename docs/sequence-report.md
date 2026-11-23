@@ -2,8 +2,9 @@
 
 > Diagram baru. Dibuat dari aturan proyek: semua user yang login bisa melaporkan karya, dan laporan diteruskan ke Admin.
 > `break` = hentikan alur permintaan saat kondisi gagal terpenuhi.
+> Setelah MVP (keputusan pemilik): Report juga bisa untuk **satu bab komik**, dari tombol Report di bar bawah halaman baca bab. Alurnya sama persis; bedanya laporan menyimpan bab itu juga, dan setelah terkirim pengguna kembali ke halaman bab.
 
-## 1. Report karya
+## 1. Report karya atau bab
 
 ```mermaid
 sequenceDiagram
@@ -97,7 +98,8 @@ sequenceDiagram
 
 ## Aturan
 - Hanya Reader dan Uploader yang bisa melaporkan. Guest tidak melihat tombol Report.
-- Laporan menunjuk ke satu karya (`Report` ke `Work`) dan punya status `OPEN` atau `RESOLVED`.
+- Laporan menunjuk ke satu karya (`Report` ke `Work`), dan kalau dikirim dari halaman bab juga ke bab itu (`Report` ke `Chapter`). Status `OPEN` atau `RESOLVED`.
+- Di halaman laporan Admin, laporan bab menampilkan nomor dan judul bab, dengan tombol untuk membuka bab itu.
 - Halaman laporan hanya untuk Admin.
 - Menghapus karya yang dilaporkan ikut menghapus semua laporan terkait karya itu.
 
