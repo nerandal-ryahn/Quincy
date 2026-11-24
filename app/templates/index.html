@@ -1,10 +1,15 @@
 {% extends "base.html" %}
 {% from "_cards.html" import comic_card, chapter_card, illustration_card %}
 
-{% block content %}
-  <h1 class="hero-title">The Beginning Of Every Ideas & Every Stories Is Here!</h1> 
-  <p class="muted">Platform khusus bagimu untuk menampilkan bakatmu di dunia art.</p>
+{# Banner beranda dengan animasi kucing memancing (gambar latar diatur di style.css, .hero) #}
+{% block hero %}
+  <section class="hero">
+    <h1 class="hero-title">The Beginning Of Every Ideas & Every Stories Is Here!</h1>
+    <p class="hero-subtitle">Platform khusus bagimu untuk menampilkan bakatmu di dunia art.</p>
+  </section>
+{% endblock %}
 
+{% block content %}
   {# Tiap daftar dibungkus kotak panel (referensi: docs/design/beranda-mobile-daftar-komik.jpeg) #}
   <section class="home-section panel">
     <div class="section-header">

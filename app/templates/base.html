@@ -61,6 +61,9 @@
   </header>
   {% endblock %}
 
+  {# block hero: banner selebar layar di bawah navbar (dipakai beranda). Di luar .container supaya bisa penuh dari tepi ke tepi. #}
+  {% block hero %}{% endblock %}
+
   {% if g.user %}
     <dialog id="logout-dialog" class="dialog" aria-labelledby="logout-title">
       <h2 id="logout-title">Log Out</h2>

@@ -291,6 +291,60 @@ body {
   text-align: center;
 }
 
+/* Banner beranda: animasi kucing memancing selebar layar, dari bawah navbar sampai sebelum daftar komik.
+   - Tinggi = 30% lebar layar (minimal 400px), jadi potongan gambar sama di semua lebar layar.
+   - background-position 77%: bagian bawah gambar (kucing) tampil di bawah teks, bagian atas gambar terpotong.
+   - pixelated: pixel art diperbesar tetap tajam (file disimpan di ukuran asli supaya ringan, 488 KB). */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: max(400px, 30vw);
+  padding: 28px 16px 0;
+  background: url("../img/cat-fishing.webp") center 77% / cover no-repeat;
+  image-rendering: pixelated;
+  text-align: center;
+}
+
+/* Lapisan gelap: pekat di belakang teks supaya terbaca, bening di tengah (kucing), memudar ke warna halaman di bawah */
+.hero::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(19 17 26 / 75%) 0%,
+    rgb(19 17 26 / 35%) 30%,
+    transparent 48%,
+    transparent 82%,
+    var(--bg) 100%
+  );
+  content: "";
+}
+
+/* Teks berada di atas lapisan gelap */
+.hero > * {
+  position: relative;
+}
+
+.hero .hero-title {
+  margin: 0 0 10px;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 70%);
+}
+
+.hero-subtitle {
+  margin: 0;
+  color: var(--text);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 80%);
+}
+
+/* Pengguna yang memilih "kurangi animasi": tampilkan gambar diam (frame pertama) */
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    background-image: url("../img/cat-fishing-still.png");
+  }
+}
+
 
 .muted {
   color: var(--muted);
