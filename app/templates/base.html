@@ -9,6 +9,7 @@
 {# body_class: halaman tertentu (baca bab) bisa memberi class sendiri untuk tata letak khusus #}
 <body class="{% block body_class %}{% endblock %}">
   {% from "_icons.html" import icon %}
+  {% from "_users.html" import avatar_image %}
   {# Satu link menu: ikon di atas teks. Dipakai untuk bar bawah (HP) dan navbar atas (laptop). #}
   {% macro nav_link(endpoint, label, active, icon_name, extra_class='') %}
     <a class="nav-link{{ ' ' ~ extra_class if extra_class }}{{ ' is-active' if active }}" href="{{ url_for(endpoint) }}"
@@ -32,9 +33,10 @@
       <nav class="nav-links" aria-label="Menu utama">
         {{ nav_link('main.index', 'Home', endpoint == 'main.index', 'home') }}
         {{ nav_link('main.search', 'Search', endpoint == 'main.search', 'search', 'nav-link-search') }}
+        {# Guest juga melihat Upload (menu sama dengan user login); halaman Upload mengarahkan Guest ke Login. #}
         {% if g.user and g.user.role.name == 'ADMIN' %}
           {{ nav_link('admin.reports', 'Laporan', endpoint.startswith('admin.'), 'flag') }}
-        {% elif g.user %}
+        {% else %}
           {{ nav_link('upload.index', 'Upload', endpoint.startswith('upload.'), 'upload') }}
         {% endif %}
       </nav>
@@ -49,7 +51,7 @@
       <div class="navbar-actions">
         {% if g.user %}
           <a class="avatar{{ ' is-active' if endpoint == 'auth.profile' }}" href="{{ url_for('auth.profile') }}"
-             aria-label="Profile @{{ g.user.username }}" title="@{{ g.user.username }}">{{ icon('user') }}</a>
+             aria-label="Profile @{{ g.user.username }}" title="@{{ g.user.username }}">{{ avatar_image(g.user) }}</a>
           <button type="button" class="btn btn-secondary" data-logout>{{ icon('logout') }}<span>Log Out</span></button>
         {% else %}
           {# Login dan Sign Up tetap tampil bersamaan; hanya gaya dan ikonnya yang mengikuti referensi. #}

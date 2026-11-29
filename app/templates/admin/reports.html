@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_users.html" import user_link %}
 
 {% block title %}Laporan · Quincy{% endblock %}
 
@@ -22,8 +23,8 @@
               {# Laporan bab: sebut babnya, supaya Admin tahu bagian mana yang dicek #}
               <span class="count">Bab {{ report.chapter.chapter_number }} · {{ report.chapter.title }}</span> ·
             {% endif %}
-            {{ 'Komik' if report.work.type == 'comic' else 'Ilustrasi' }} oleh {{ report.work.owner.username }}
-            · dilaporkan @{{ report.reporter.username }}
+            {{ 'Komik' if report.work.type == 'comic' else 'Ilustrasi' }} oleh {{ user_link(report.work.owner) }}
+            · dilaporkan {{ user_link(report.reporter, '@') }}
           </p>
           <p class="report-reason">{{ report.reason }}</p>
           <div class="work-actions">

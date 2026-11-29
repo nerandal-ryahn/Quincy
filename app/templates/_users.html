@@ -1,0 +1,12 @@
+{# Tampilan pengguna yang dipakai banyak halaman. Pemakaian: {% from "_users.html" import avatar_image, user_link %} #}
+{% from "_icons.html" import icon %}
+
+{# Isi bulatan profil: foto profil kalau ada, ikon orang kalau belum. Bulatnya diatur CSS (.avatar, .profile-avatar). #}
+{% macro avatar_image(user) -%}
+  {% if user.avatar_url %}<img src="{{ url_for('static', filename=user.avatar_url) }}" alt="">{% else %}{{ icon('user') }}{% endif %}
+{%- endmacro %}
+
+{# Nama pengguna yang bisa diklik, menuju halaman Profile-nya. prefix: "@" untuk Comment dan laporan. #}
+{% macro user_link(user, prefix='') -%}
+  <a class="user-link" href="{{ url_for('auth.user_profile', username=user.username) }}">{{ prefix }}{{ user.username }}</a>
+{%- endmacro %}

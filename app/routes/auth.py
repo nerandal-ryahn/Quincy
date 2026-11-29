@@ -3,7 +3,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.accounts import is_safe_next, login_required, validate_account
-from app.models import User, db
+from app.models import Comic, Illustration, User, db
+from app.uploads import MAX_AVATAR_SIZE, delete_files, has_file, save_avatar, validate_image
 
 bp = Blueprint("auth", __name__)
 
@@ -69,6 +70,53 @@ def login():
 def profile():
     # Data yang ditampilkan (username, email) sudah ada di g.user, jadi tidak perlu query lagi.
     return render_template("auth/profile.html")
+
+
+@bp.route("/profile/avatar", methods=["POST"])
+@login_required
+def change_avatar():
+    # Browser mengirim hasil crop lewat form biasa, jadi hasilnya cukup pesan flash + kembali ke Profile.
+    avatar = request.files.get("avatar")
+    if has_file(avatar):
+        error = validate_image(avatar, MAX_AVATAR_SIZE, "Foto profil")
+    else:
+        error = "Foto profil: pilih gambar dulu."
+    if error:
+        flash(error, "error")
+        return redirect(url_for("auth.profile"))
+
+    old_url = g.user.avatar_url
+    new_url = None
+    try:
+        new_url = save_avatar(avatar)
+        g.user.avatar_url = new_url
+        db.session.commit()
+    except (OSError, SQLAlchemyError):
+        db.session.rollback()
+        if new_url:
+            delete_files([new_url])
+        flash("Foto profil gagal disimpan karena ada gangguan di server. Coba lagi.", "error")
+        return redirect(url_for("auth.profile"))
+
+    # Foto lama baru dihapus setelah foto baru pasti tersimpan.
+    if old_url:
+        delete_files([old_url])
+    flash("Foto profil berhasil diganti.", "success")
+    return redirect(url_for("auth.profile"))
+
+
+@bp.route("/users/<username>")
+def user_profile(username):
+    """Profile publik: foto, username, dan karya pengguna itu. Email tidak ditampilkan (berisi NIM)."""
+    user = User.query.filter_by(username=username).first_or_404()
+    if g.user and g.user.id == user.id:
+        return redirect(url_for("auth.profile"))  # Profile sendiri punya tombol ganti foto dan Log Out
+    # shortcut: semua karya tampil tanpa halaman, tambah pagination kalau ada pengguna dengan puluhan karya.
+    comics = Comic.query.filter_by(owner_id=user.id).order_by(Comic.published_at.desc()).all()
+    illustrations = (
+        Illustration.query.filter_by(owner_id=user.id).order_by(Illustration.published_at.desc()).all()
+    )
+    return render_template("auth/user_profile.html", user=user, comics=comics, illustrations=illustrations)
 
 
 @bp.route("/logout", methods=["POST"])

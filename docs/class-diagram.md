@@ -27,6 +27,7 @@ classDiagram
         password_hash : String
         role : UserRole
         created_at : DateTime
+        avatar_url : String
     }
 
     class Work {
@@ -125,7 +126,8 @@ classDiagram
 - Kardinalitas berlaku untuk karya yang sudah dipublikasikan.
 - ID bertipe UUID. SQLite tidak punya tipe UUID, jadi simpan sebagai teks.
 - Menghapus `Work` ikut menghapus `Chapter`, data gambar, sampul, `Comment`, `Like`, dan `Report` terkait (serta file gambarnya di penyimpanan).
-- Fitur di luar MVP (foto profil, Fav, balasan Comment, Like pada Comment, notifikasi) tidak ada di model ini. Halaman Profile hanya menampilkan data `User` yang sudah ada.
+- `User.avatar_url` (foto profil) ditambahkan setelah MVP atas keputusan pemilik; kosong berarti tampil ikon orang.
+- Fitur di luar MVP (Fav, balasan Comment, Like pada Comment, notifikasi) tidak ada di model ini.
 
 ## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
 1. `User.role` disimpan di database (READER, UPLOADER, ADMIN). Guest tidak disimpan.

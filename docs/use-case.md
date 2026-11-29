@@ -27,6 +27,8 @@ flowchart LR
         UC15(["Like karya"])
         UC16(["Comment pada karya atau bab"])
         UC18(["Lihat Profile"])
+        UC19(["Lihat Profile pengguna lain"])
+        UC20(["Ganti foto profil"])
         UC17(["Delete comment"])
         UC9(["Report karya atau bab"])
         UC11(["Edit karya"])
@@ -34,8 +36,8 @@ flowchart LR
         UC13(["Tangani laporan"])
     end
 
-    Guest --- UC1 & UC2 & UC3 & UC14 & UC4 & UC5
-    Reader & Admin --- UC1 & UC2 & UC3 & UC14 & UC6 & UC18
+    Guest --- UC1 & UC2 & UC3 & UC14 & UC4 & UC5 & UC19
+    Reader & Admin --- UC1 & UC2 & UC3 & UC14 & UC6 & UC18 & UC19 & UC20
     Reader --- UC7 & UC8 & UC15 & UC16 & UC17 & UC9
     Uploader --- UC10 & UC11 & UC12
     Admin --- UC11 & UC12 & UC17 & UC13
@@ -44,8 +46,8 @@ flowchart LR
     classDef read fill:#f4f8ff,stroke:#3b5b92,color:#1a2740
     classDef write fill:#e9f6ef,stroke:#1f7a4d,color:#1a2740
     class Guest,Reader,Uploader,Admin actor
-    class UC1,UC2,UC3,UC14,UC4,UC5,UC6,UC18 read
-    class UC7,UC8,UC10,UC15,UC16,UC17,UC9,UC11,UC12,UC13 write
+    class UC1,UC2,UC3,UC14,UC4,UC5,UC6,UC18,UC19 read
+    class UC7,UC8,UC10,UC15,UC16,UC17,UC9,UC11,UC12,UC13,UC20 write
 ```
 
 ## Peran dan hak akses
@@ -60,6 +62,8 @@ flowchart LR
 | Login | Ya (hanya email kampus) | - | - | - |
 | Log Out | - | Ya | Ya | Ya |
 | Lihat Profile | - | Ya | Ya | Ya |
+| Lihat Profile pengguna lain (klik nama) | Ya | Ya | Ya | Ya |
+| Ganti foto profil | - | Ya | Ya | Ya |
 | Upload komik baru (dengan sampul) | - | Ya | Ya | - |
 | Upload ilustrasi | - | Ya | Ya | - |
 | Upload bab lanjutan | - | - | Ya (komik sendiri) | - |
@@ -83,7 +87,7 @@ Catatan tabel: "-" pada Sign Up/Login berarti aktor itu sudah login. Akun Admin 
 | Upload komik baru, Upload ilustrasi, Upload bab lanjutan | `activity-upload.md`, `sequence-upload.md` |
 | Like karya | `sequence-like.md` |
 | Comment pada karya atau bab, Delete comment | `sequence-comment.md` |
-| Lihat Profile | `business-rules.md` bagian 11 |
+| Lihat Profile, Lihat Profile pengguna lain, Ganti foto profil | `business-rules.md` bagian 11 |
 | Edit karya | `sequence-edit.md` |
 | Delete karya | `sequence-delete.md` |
 | Report karya atau bab, Tangani laporan | `sequence-report.md` |
@@ -96,7 +100,7 @@ Catatan tabel: "-" pada Sign Up/Login berarti aktor itu sudah login. Akun Admin 
 - Dua jenis karya: **Komik** (1-20 gambar per bab, plus sampul yang dikirim uploader terpisah) dan **Ilustrasi** (tepat 1 gambar, thumbnail = preview gambar itu sendiri). Urutan gambar diatur uploader.
 - Semua use case di sisi hijau memerlukan login.
 - Tidak boleh ada role selain empat di atas kecuali diminta pemilik proyek.
-- Fitur di luar diagram ini (contoh: Login dengan Google, Fav, pengaturan, foto profil) tidak dibuat.
+- Fitur di luar diagram ini (contoh: Login dengan Google, Fav, pengaturan) tidak dibuat.
 
 ## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
 1. Reader otomatis menjadi Uploader saat Upload pertamanya berhasil. Peran disimpan di `User.role` dan tidak kembali ke Reader walau semua karyanya dihapus.

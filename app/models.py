@@ -46,8 +46,10 @@ class User(db.Model):
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.Enum(UserRole), nullable=False, default=UserRole.READER)
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+    # Foto profil hasil crop (persegi, dibulatkan lewat CSS). Kosong = tampil ikon orang.
+    avatar_url = db.Column(db.String(255))
 
-    works = db.relationship("Work", back_populates="owner")
+    works =db.relationship("Work", back_populates="owner")
 
 
 class Work(db.Model):

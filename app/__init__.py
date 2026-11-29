@@ -90,6 +90,9 @@ NEW_COLUMNS = [
     ("reports", "chapter_id", [  # Report per bab (database.md, tabel reports)
         "ALTER TABLE reports ADD COLUMN chapter_id VARCHAR(36) REFERENCES chapters (id) ON DELETE CASCADE",
     ]),
+    ("users", "avatar_url", [  # Foto profil (database.md, tabel users)
+        "ALTER TABLE users ADD COLUMN avatar_url VARCHAR(255)",
+    ]),
 ]
 
 

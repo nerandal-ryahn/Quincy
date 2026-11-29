@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_users.html" import user_link %}
 
 {% block title %}{{ work.title }} · Quincy{% endblock %}
 
@@ -7,7 +8,7 @@
     <img class="work-cover" src="{{ url_for('static', filename=work.cover_url) }}" alt="Sampul {{ work.title }}">
     <div class="work-info">
       <h1>{{ work.title }}</h1>
-      <p class="muted">oleh {{ work.owner.username }}</p>
+      <p class="muted">oleh {{ user_link(work.owner) }}</p>
       {# Hanya pemilik komik yang bisa menambah bab (business-rules.md bagian 2). #}
       {% if g.user and g.user.id == work.owner_id %}
         <a class="btn btn-secondary" href="{{ url_for('upload.chapter', comic=work.id) }}">Upload bab lanjutan</a>

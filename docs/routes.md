@@ -21,7 +21,9 @@
 | GET, POST | `/signup` | Formulir Sign Up | G | `sequence-auth.md` |
 | GET, POST | `/login` | Formulir Login (parameter `next` untuk tujuan setelah login) | G | `sequence-auth.md` |
 | POST | `/logout` | Log Out (dengan dialog konfirmasi di antarmuka) | R U A | `sequence-auth.md` |
-| GET | `/profile` | Profile: ikon, username, email kampus, Log Out | R U A | `business-rules.md` bagian 11 |
+| GET | `/profile` | Profile sendiri: foto profil + pensil, username, email kampus, Log Out | R U A | `business-rules.md` bagian 11 |
+| POST | `/profile/avatar` | Ganti foto profil (field `avatar`, hasil crop dari browser) | R U A | `business-rules.md` bagian 11 |
+| GET | `/users/<username>` | Profile publik: foto, username, komik dan ilustrasi miliknya. Milik sendiri diarahkan ke `/profile` | G R U A | `business-rules.md` bagian 11 |
 
 ## Upload
 
@@ -63,7 +65,7 @@ Guest yang membuka URL Upload diarahkan ke `/login?next=...`.
 Admin yang Delete karya dari laporan memakai `/works/<id>/delete`.
 
 ## File statis
-- `/static/uploads/...` untuk gambar (sampul, bab, ilustrasi).
+- `/static/uploads/...` untuk gambar (sampul, bab, ilustrasi, foto profil di `uploads/avatars/`).
 - `/static/css/`, `/static/js/` untuk tampilan.
 
 ## Aturan umum

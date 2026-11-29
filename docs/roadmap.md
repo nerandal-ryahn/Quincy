@@ -138,6 +138,7 @@ Minggu 1 (hari 1–7) = sisi pembuat konten dan membaca. Minggu 2 (hari 8–14) 
   - Dokumen sudah disamakan. Kolom ditambahkan otomatis ke database lama saat aplikasi dijalankan (`ALTER TABLE` sekali jalan).
 - **Tampilan baru dari referensi desktop** (keputusan pemilik, gambar di `docs/design/`): navbar desktop (logo, kotak Search, ikon Login/Sign Up, bulatan profil), navbar HP (logo, profil, Log Out berikon), kotak panel di beranda, semua link berbentuk tombol dengan animasi hover.
 - **Halaman Profile** (keputusan pemilik): ikon, username, email kampus, Log Out. Tanpa Pengaturan.
+- **Foto profil + Profile publik** (keputusan pemilik): pensil di bulatan Profile untuk pilih gambar dan crop bulat (kolom `avatar_url` di `users`). Nama pengguna di Comment, halaman karya, dan laporan Admin menuju `/users/<username>` yang menampilkan karya pengguna itu. Menu Upload juga tampil untuk Guest (diarahkan ke Login).
 - **Report per bab** (keputusan pemilik): kolom `chapter_id` (boleh kosong) di tabel `reports`, tombol Report di bar bawah halaman baca bab.
 - **Tata letak baca bab** (keputusan pemilik, `docs/design/layout-bab-komik-*`): header hanya judul komik dan nomor bab, bar bawah melayang (Sebelumnya, Bab, Comment, Report, Home, Selanjutnya), popup daftar bab, tombol panah ke akhir bab / ke atas. Navbar bawah HP di halaman lain juga melayang.
 

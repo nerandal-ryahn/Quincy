@@ -5,9 +5,16 @@ __pycache__/
 .env
 .vscode/
 
+# Uji keamanan Strix: berisi daftar celah, jangan public sebelum diperbaiki
+docs/strix.md
+strix_runs/
+
 # Screenshot web referensi (berisi gambar milik web lain, jangan masuk repo publik)
 docs/design/beranda-desktop*.png
 docs/design/beranda-mobile-daftar-komik.jpeg
 docs/design/footer-desktop.png
 docs/design/navbar-beranda-bawah-mobile.jpeg
 docs/design/layout-bab-komik-*
+
+# File sumber banner (2,2 MB). Web memakai versi kecilnya: app/static/img/cat-fishing.webp
+docs/design/cat-fishing.gif

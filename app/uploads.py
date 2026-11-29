@@ -4,12 +4,14 @@ import os
 import uuid
 
 from flask import current_app
-from PIL import Image
+from PIL import Image, ImageOps
 
-# Semua batas ada di sini supaya gampang diubah (business-rules.md bagian 3).
+# Semua batas ada di sini supaya gampang diubah (business-rules.md bagian 3 dan 11).
 MB = 1024 * 1024
 ALLOWED_EXTENSIONS = {".png", ".jpg", ".jpeg"}
 MAX_COVER_SIZE = 2 * MB
+MAX_AVATAR_SIZE = 2 * MB
+AVATAR_SIZE = 256  # foto profil disimpan 256x256 px: cukup tajam untuk bulatan terbesar (120 px) di layar HP
 MAX_CHAPTER_IMAGE_SIZE = 5 * MB
 MAX_ILLUSTRATION_SIZE = 10 * MB
 MAX_TOTAL_UPLOAD_SIZE = 40 * MB
@@ -62,6 +64,22 @@ def save_image(file, folder):
     full_path = os.path.join(current_app.static_folder, relative_path)
     os.makedirs(os.path.dirname(full_path), exist_ok=True)
     file.save(full_path)
+    return relative_path
+
+
+def save_avatar(file):
+    """Simpan foto profil sebagai PNG persegi 256x256. Kembalikan path relatif terhadap folder static.
+
+    Gambar digambar ulang (bukan disalin), jadi data tersembunyi seperti lokasi GPS dari kamera HP ikut terbuang.
+    Biasanya browser sudah meng-crop gambarnya; fit() memotong bagian tengah kalau gambar dikirim tanpa crop.
+    """
+    with Image.open(file.stream) as image:
+        image = ImageOps.exif_transpose(image)  # foto HP yang tersimpan miring diputar dulu
+        square = ImageOps.fit(image.convert("RGBA"), (AVATAR_SIZE, AVATAR_SIZE), Image.Resampling.LANCZOS)
+    relative_path = f"uploads/avatars/{uuid.uuid4()}.png"
+    full_path = os.path.join(current_app.static_folder, relative_path)
+    os.makedirs(os.path.dirname(full_path), exist_ok=True)
+    square.save(full_path, optimize=True)
     return relative_path
 
 

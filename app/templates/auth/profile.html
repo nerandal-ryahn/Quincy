@@ -1,14 +1,49 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
+{% from "_users.html" import avatar_image %}
 
 {% block title %}Profile · Quincy{% endblock %}
 
 {# Desain: docs/design/Profile.png. Tombol Pengaturan tidak dibuat (business-rules.md bagian 11). #}
 {% block content %}
   <section class="profile">
-    <div class="profile-avatar">{{ icon('user') }}</div>
+    {# Ganti foto profil: klik pensil -> pilih file -> crop di popup (static/js/avatar.js) -> form ini terkirim.
+       Tanpa JavaScript: pilih file lalu Save, server memotong bagian tengahnya. #}
+    <form class="avatar-form" id="avatar-form" method="post" action="{{ url_for('auth.change_avatar') }}"
+          enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="profile-avatar">{{ avatar_image(g.user) }}</div>
+      <input class="visually-hidden" id="avatar-input" type="file" name="avatar" accept=".png,.jpg,.jpeg">
+      <label class="avatar-edit" for="avatar-input" title="Ganti foto profil">
+        {{ icon('pencil') }}<span class="visually-hidden">Ganti foto profil</span>
+      </label>
+      <noscript><button type="submit" class="btn btn-primary btn-small">Save</button></noscript>
+    </form>
+    <p class="field-error" id="avatar-error" role="alert" hidden></p>
+
     <h1>{{ g.user.username }}</h1>
     <p class="muted">{{ g.user.campus_email }}</p>
     <button type="button" class="btn btn-secondary btn-block" data-logout>{{ icon('logout') }}<span>Log Out</span></button>
   </section>
+
+  {# Popup crop: geser gambar di dalam lingkaran putus-putus, zoom lewat slider. #}
+  <dialog id="avatar-dialog" class="dialog crop-dialog" aria-labelledby="crop-title">
+    <h2 id="crop-title">Atur foto profil</h2>
+    <p class="hint">Geser gambar (atau pakai tombol panah) supaya pas di dalam lingkaran.</p>
+    <div class="crop-stage" tabindex="0" aria-label="Area crop foto profil">
+      <img class="crop-image" alt="" draggable="false">
+      <div class="crop-circle" aria-hidden="true"></div>
+    </div>
+    <label class="crop-zoom" for="crop-zoom">Zoom
+      <input id="crop-zoom" type="range" min="1" max="4" step="0.01" value="1">
+    </label>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-secondary" data-crop-cancel>Cancel</button>
+      <button type="button" class="btn btn-primary" data-crop-save>Save</button>
+    </div>
+  </dialog>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/avatar.js') }}"></script>
 {% endblock %}

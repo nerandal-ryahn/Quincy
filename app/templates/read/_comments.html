@@ -1,5 +1,6 @@
 {# Daftar dan formulir Comment. Dipakai halaman karya (_interactions.html) dan halaman baca bab (chapter.html). #}
 {# Butuh: comments, comment_action (URL kirim), page_url (URL halaman ini), comment_text, comment_error, retry. #}
+{% from "_users.html" import user_link %}
 {% set can_interact = g.user and g.user.role.name != 'ADMIN' %}
 
 <section class="work-section" id="comments">
@@ -27,7 +28,7 @@
       {% for comment in comments.items %}
         <li class="comment">
           <div class="comment-header">
-            <strong>@{{ comment.user.username }}</strong>
+            <strong>{{ user_link(comment.user, '@') }}</strong>
             <span class="muted">{{ comment.created_at | time_ago }}</span>
           </div>
           <p class="comment-content">{{ comment.content }}</p>

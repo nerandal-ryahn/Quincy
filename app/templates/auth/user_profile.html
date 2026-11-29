@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_cards.html" import comic_card, illustration_card %}
+{% from "_users.html" import avatar_image %}
+
+{% block title %}{{ user.username }} · Quincy{% endblock %}
+
+{# Profile pengguna lain (dibuka dengan klik nama di Comment, halaman karya, atau laporan).
+   Tanpa email dan Log Out; yang tampil karya miliknya. #}
+{% block content %}
+  <section class="profile">
+    <div class="profile-avatar">{{ avatar_image(user) }}</div>
+    <h1>{{ user.username }}</h1>
+    <p class="muted">{{ comics | length }} komik · {{ illustrations | length }} ilustrasi</p>
+  </section>
+
+  <section class="home-section panel">
+    <div class="section-header">
+      <h2>Komik</h2>
+    </div>
+    {% if comics %}
+      <div class="card-grid">
+        {% for comic in comics %}{{ comic_card(comic) }}{% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Belum ada komik.</p>
+    {% endif %}
+  </section>
+
+  <section class="home-section panel">
+    <div class="section-header">
+      <h2>Ilustrasi</h2>
+    </div>
+    {% if illustrations %}
+      <div class="card-grid">
+        {% for illustration in illustrations %}{{ illustration_card(illustration) }}{% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Belum ada ilustrasi.</p>
+    {% endif %}
+  </section>
+{% endblock %}

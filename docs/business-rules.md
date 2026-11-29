@@ -22,7 +22,7 @@ Catatan: cek format tidak membuktikan email itu milik pendaftar. Kalau nanti per
 ## 2. Peran dan hak akses
 
 Lihat tabel lengkap di `use-case.md`. Ringkasnya:
-- **Guest**: baca, lihat karya, Search.
+- **Guest**: baca, lihat karya, Search. Menu Upload tetap tampil untuk Guest (sama dengan user login); membukanya mengarahkan ke Login (keputusan pemilik).
 - **Reader**: Guest + Upload karya baru, Like, Comment, Report, Delete comment sendiri.
 - **Uploader**: Reader + Upload bab lanjutan, Edit dan Delete karya sendiri.
 - **Admin**: baca, Search, Edit dan Delete semua karya, Delete semua comment, tangani laporan. Admin tidak Upload, Like, atau Comment.
@@ -132,7 +132,11 @@ Aturan teks yang tampil ke pengguna:
 | Aturan | Sumber |
 |---|---|
 | Pengguna yang login (Reader, Uploader, Admin) punya halaman Profile, dibuka dari bulatan profil di navbar. | Pemilik |
-| Isi: ikon profil (tanpa foto, belum ada upload foto profil), username, email kampus, tombol Log Out. Tidak ada tombol Pengaturan. | Pemilik |
+| Isi Profile sendiri: foto profil (atau ikon orang kalau belum ada) dengan tombol pensil, username, email kampus, tombol Log Out. Tidak ada tombol Pengaturan. | Pemilik |
+| Foto profil: klik pensil, pilih gambar dari perangkat, lalu crop di popup dengan lingkaran putus-putus putih (geser dan zoom). Foto tampil bulat di navbar dan halaman Profile. | Pemilik |
+| Format foto profil PNG, JPG, JPEG, maks 2 MB (sama dengan sampul). Server menyimpannya ulang sebagai PNG 256x256 dengan nama acak; foto lama dihapus setelah foto baru tersimpan. | Tim |
+| Nama pengguna di Comment, halaman karya, dan halaman laporan Admin bisa diklik menuju Profile publik pengguna itu (`/users/<username>`). Bisa dibuka semua peran, termasuk Guest. | Pemilik |
+| Profile publik: foto profil, username, daftar komik dan ilustrasi miliknya. Tanpa email (berisi NIM) dan tanpa Log Out. Membuka Profile publik milik sendiri diarahkan ke `/profile`. | Pemilik (isi), Tim (tanpa email) |
 
 ## 12. Di luar MVP (jangan dibuat)
-Login dengan Google, Fav, halaman Pengaturan, foto profil, balasan Comment, Like pada Comment, notifikasi, draft karya, hapus satu bab, verifikasi email lewat link, Report untuk Comment.
+Login dengan Google, Fav, halaman Pengaturan, balasan Comment, Like pada Comment, notifikasi, draft karya, hapus satu bab, verifikasi email lewat link, Report untuk Comment.

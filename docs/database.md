@@ -39,6 +39,7 @@ erDiagram
         string password_hash
         string role
         datetime created_at
+        string avatar_url
     }
     works {
         string id PK
@@ -103,6 +104,7 @@ erDiagram
 | `password_hash` | teks | hash, tidak pernah password polos |
 | `role` | teks | `READER`, `UPLOADER`, atau `ADMIN`, default `READER` |
 | `created_at` | waktu | UTC |
+| `avatar_url` | teks | boleh kosong (= ikon orang). Path foto profil PNG 256x256 di `uploads/avatars/`. Ditambahkan setelah MVP (kolom dibuat otomatis oleh `add_missing_columns()`) |
 
 ### `works`
 | Kolom | Tipe | Aturan |
