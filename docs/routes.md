@@ -75,3 +75,7 @@ Admin yang Delete karya dari laporan memakai `/works/<id>/delete`.
 - Aksi yang mengubah data (Upload, Edit, Delete, Like, Comment, Report, Log Out) memakai **POST**, bukan GET.
 - Tidak ada URL pengaturan (`/settings`), Fav, atau Login dengan Google (di luar MVP).
 - Guest yang membuka `/profile` diarahkan ke `/login?next=/profile`.
+
+---
+
+**Terkait:** [use-case](use-case.md) · [database](database.md) · [sequence-auth](sequence-auth.md) · [sequence-comment](sequence-comment.md) · [sequence-delete](sequence-delete.md) · [sequence-edit](sequence-edit.md) · [sequence-like](sequence-like.md) · [sequence-read](sequence-read.md) · [sequence-report](sequence-report.md) · [sequence-search](sequence-search.md) · [sequence-upload](sequence-upload.md) · [activity-upload](activity-upload.md) · [business-rules](business-rules.md)

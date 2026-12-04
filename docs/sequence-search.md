@@ -57,3 +57,7 @@ sequenceDiagram
 ## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
 1. Search hanya mencari judul (bukan deskripsi, nama uploader, atau isi bab).
 2. Tidak ada saran otomatis (autocomplete) dan tidak ada pencarian typo-tolerant.
+
+---
+
+**Terkait:** [use-case](use-case.md) · [routes](routes.md) · [sequence-read](sequence-read.md)

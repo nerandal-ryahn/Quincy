@@ -82,3 +82,7 @@ sequenceDiagram
 ## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
 1. "Edit" mencakup: judul, deskripsi, sampul (komik), judul bab, serta mengganti, menyusun ulang, menambah, dan menghapus gambar dalam batas yang berlaku.
 2. Menghapus satu bab utuh belum ada (hanya hapus seluruh karya, lihat `sequence-delete.md`).
+
+---
+
+**Terkait:** [use-case](use-case.md) · [routes](routes.md) · [sequence-upload](sequence-upload.md) · [sequence-delete](sequence-delete.md)

@@ -148,3 +148,7 @@ Minggu 1 (hari 1–7) = sisi pembuat konten dan membaca. Minggu 2 (hari 8–14) 
 3. Penggantian gambar satu-satu di Edit (cukup edit judul/deskripsi/sampul).
 
 **Jangan dipotong:** validasi email kampus, validasi upload, pengecekan hak akses (role), CSRF, Delete berantai. Itu inti keamanan dan kebenaran data.
+
+---
+
+**Terkait:** [test-checklist](test-checklist.md) · [activity-upload](activity-upload.md) · [business-rules](business-rules.md) · [class-diagram](class-diagram.md)

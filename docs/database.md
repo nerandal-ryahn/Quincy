@@ -201,3 +201,7 @@ Saat Delete karya atau mengganti gambar lewat Edit: data di database diperbarui 
 - `chapters.comic_id` hanya boleh menunjuk ke `works` bertipe `comic`. `illustration_images.illustration_id` hanya ke `works` bertipe `illustration`.
 - Satu bab 1-20 gambar, Comment 1-500 karakter, dan batas ukuran file (lihat `business-rules.md`).
 - Peran `UPLOADER` diberikan saat Upload pertama berhasil, dan tidak kembali ke `READER`.
+
+---
+
+**Terkait:** [routes](routes.md) · [class-diagram](class-diagram.md) · [sequence-comment](sequence-comment.md) · [sequence-like](sequence-like.md) · [sequence-read](sequence-read.md) · [business-rules](business-rules.md)

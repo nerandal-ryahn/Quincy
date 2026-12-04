@@ -140,3 +140,7 @@ Aturan teks yang tampil ke pengguna:
 
 ## 12. Di luar MVP (jangan dibuat)
 Login dengan Google, Fav, halaman Pengaturan, balasan Comment, Like pada Comment, notifikasi, draft karya, hapus satu bab, verifikasi email lewat link, Report untuk Comment.
+
+---
+
+**Terkait:** [use-case](use-case.md) · [sequence-auth](sequence-auth.md) · [sequence-delete](sequence-delete.md) · [sequence-report](sequence-report.md) · [sequence-upload](sequence-upload.md)

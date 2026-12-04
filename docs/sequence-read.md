@@ -126,3 +126,7 @@ sequenceDiagram
 - Daftar Comment diurutkan dari yang terbaru, 20 per halaman.
 - Guest melihat jumlah Like dan daftar Comment, tapi tidak melihat tombol Like, formulir Comment, atau tombol Report.
 - Tombol Edit dan Delete karya hanya untuk pemilik karya dan Admin (lihat `sequence-edit.md` dan `sequence-delete.md`).
+
+---
+
+**Terkait:** [use-case](use-case.md) · [routes](routes.md) · [database](database.md) · [sequence-search](sequence-search.md) · [sequence-like](sequence-like.md) · [sequence-comment](sequence-comment.md) · [sequence-delete](sequence-delete.md) · [sequence-edit](sequence-edit.md)

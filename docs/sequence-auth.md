@@ -123,3 +123,7 @@ sequenceDiagram
 4. Setelah Sign Up, pengguna login manual (tidak auto-login).
 5. Halaman pertama saat web dibuka adalah Beranda sebagai Guest (tanpa login wall).
 6. Log Out meminta konfirmasi lewat dialog (mengikuti dialog konfirmasi di wireflow referensi).
+
+---
+
+**Terkait:** [use-case](use-case.md) · [routes](routes.md) · [business-rules](business-rules.md) · [sequence-upload](sequence-upload.md)

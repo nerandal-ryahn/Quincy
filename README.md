@@ -95,3 +95,7 @@ docs/               use case, sequence, aturan bisnis, roadmap, desain, checklis
 - [docs/business-rules.md](docs/business-rules.md): aturan dan angka batas
 - [docs/routes.md](docs/routes.md): daftar halaman dan URL
 - [docs/test-checklist.md](docs/test-checklist.md): daftar tes keamanan dan fungsional
+
+---
+
+**Terkait:** [design / README](docs/design/README.md) · [deploy-pythonanywhere](docs/deploy-pythonanywhere.md) · [business-rules](docs/business-rules.md) · [routes](docs/routes.md) · [test-checklist](docs/test-checklist.md)

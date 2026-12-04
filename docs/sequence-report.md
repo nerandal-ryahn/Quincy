@@ -108,3 +108,7 @@ sequenceDiagram
 2. Admin melihat identitas pelapor dan alasan laporan.
 3. Pilihan Admin ada dua: hapus karya, atau tandai laporan selesai (tanpa menghapus). Tidak ada fitur menghubungi uploader atau memberi peringatan.
 4. Daftar laporan menampilkan yang `OPEN` saja, terbaru lebih dulu.
+
+---
+
+**Terkait:** [use-case](use-case.md) · [routes](routes.md) · [business-rules](business-rules.md) · [sequence-comment](sequence-comment.md) · [sequence-delete](sequence-delete.md) · [sequence-read](sequence-read.md)

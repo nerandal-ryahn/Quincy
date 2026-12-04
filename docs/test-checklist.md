@@ -93,3 +93,7 @@ Jalankan `flask --app run run --debug`, buka `http://127.0.0.1:5000`. Coba di mo
 - Jangan jalankan dengan `--debug` di luar laptop sendiri: halaman error debug Flask bisa dipakai menjalankan kode di server.
 - Kalau di-hosting dengan HTTPS, tambahkan `SESSION_COOKIE_SECURE = True`.
 - Belum ada pembatasan percobaan Login (brute force). Butuh library tambahan (contoh: Flask-Limiter), jadi tanya pemilik dulu kalau perlu.
+
+---
+
+**Terkait:** [roadmap](roadmap.md) · [strix](strix.md) · [business-rules](business-rules.md) · [sequence-auth](sequence-auth.md) · [use-case](use-case.md)

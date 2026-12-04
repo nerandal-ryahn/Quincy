@@ -97,3 +97,7 @@ sequenceDiagram
 2. Tidak ada balasan Comment, Like pada Comment, atau edit Comment.
 3. Admin tidak menulis Comment (hanya menghapus).
 4. Comment tidak bisa di-Report (Report hanya untuk karya).
+
+---
+
+**Terkait:** [use-case](use-case.md) · [routes](routes.md) · [database](database.md) · [sequence-like](sequence-like.md) · [sequence-report](sequence-report.md)

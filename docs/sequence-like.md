@@ -51,3 +51,7 @@ sequenceDiagram
 ## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
 1. Like hanya untuk karya, tidak untuk Comment.
 2. Pembaruan tampilan boleh lewat muat ulang halaman (form POST lalu redirect), tidak wajib tanpa muat ulang (JavaScript).
+
+---
+
+**Terkait:** [use-case](use-case.md) · [routes](routes.md) · [database](database.md) · [sequence-read](sequence-read.md) · [sequence-comment](sequence-comment.md)

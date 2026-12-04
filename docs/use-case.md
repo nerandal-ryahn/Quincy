@@ -110,3 +110,7 @@ Catatan tabel: "-" pada Sign Up/Login berarti aktor itu sudah login. Akun Admin 
 5. Log Out ditambahkan karena fitur login pasti memerlukan logout.
 6. "Delete karya" menghapus seluruh karya beserta sampul, bab, gambar, Comment, Like, dan laporan terkait. Hapus satu bab belum ada. "Edit karya" mencakup judul, deskripsi, ganti sampul (komik), serta mengganti, menyusun ulang, menambah, atau menghapus gambar dalam batas 1-20 per bab (komik) atau mengganti gambar (ilustrasi).
 7. Halaman pertama saat web dibuka adalah **Beranda** (tanpa login wall). Guest langsung bisa membaca, dan tombol Login / Sign Up tersedia di Beranda.
+
+---
+
+**Terkait:** [business-rules](business-rules.md) · [routes](routes.md) · [sequence-auth](sequence-auth.md) · [sequence-comment](sequence-comment.md) · [sequence-delete](sequence-delete.md) · [sequence-edit](sequence-edit.md) · [sequence-like](sequence-like.md) · [sequence-read](sequence-read.md) · [sequence-report](sequence-report.md) · [sequence-search](sequence-search.md) · [sequence-upload](sequence-upload.md) · [activity-upload](activity-upload.md)

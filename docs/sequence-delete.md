@@ -57,3 +57,7 @@ sequenceDiagram
 - Data di database dihapus lebih dulu, baru file gambar. Dengan begitu kegagalan hapus file tidak membuat karya "setengah terhapus" di sisi pembaca.
 - Peran Uploader tidak kembali ke Reader walau semua karyanya terhapus.
 - Admin yang menghapus karya dari halaman laporan memakai alur yang sama (lihat `sequence-report.md`).
+
+---
+
+**Terkait:** [use-case](use-case.md) · [routes](routes.md) · [business-rules](business-rules.md) · [sequence-edit](sequence-edit.md) · [sequence-report](sequence-report.md)

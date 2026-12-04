@@ -78,3 +78,7 @@ flowchart TD
 - Teks status memakai pola `Failed!` / `Success!` lalu penjelasan bahasa Indonesia di bawahnya. Kesalahan validasi isian memakai bahasa Indonesia.
 - Setelah publikasi pertama berhasil, peran Reader berubah menjadi Uploader (lihat ASUMSI di `use-case.md`).
 - Batas ukuran file: sampul maks 2 MB, gambar bab maks 5 MB, ilustrasi maks 10 MB, total maks 40 MB per sekali Upload (detail di `business-rules.md`).
+
+---
+
+**Terkait:** [sequence-upload](sequence-upload.md) · [business-rules](business-rules.md) · [sequence-auth](sequence-auth.md) · [use-case](use-case.md)

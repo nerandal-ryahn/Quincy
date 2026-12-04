@@ -135,3 +135,7 @@ classDiagram
 3. Sampul wajib diisi saat komik baru dibuat, dan uploader bisa menggantinya lewat Edit. Format PNG, JPG, JPEG.
 4. Login memakai `campus_email` dan password.
 5. `Like` menempel ke karya (bukan per bab). `Comment` bisa per karya atau per bab (keputusan pemilik setelah MVP).
+
+---
+
+**Terkait:** [database](database.md)

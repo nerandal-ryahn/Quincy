@@ -83,3 +83,7 @@ sequenceDiagram
 - Teks status memakai pola `Failed!` / `Success!` lalu penjelasan bahasa Indonesia di bawahnya.
 - Tidak ada profil, like, komentar, atau pencarian pada MVP.
 - Admin tidak mengunggah karya (lihat ASUMSI di `use-case.md`).
+
+---
+
+**Terkait:** [activity-upload](activity-upload.md) · [use-case](use-case.md) · [routes](routes.md) · [business-rules](business-rules.md) · [sequence-auth](sequence-auth.md) · [sequence-edit](sequence-edit.md)
