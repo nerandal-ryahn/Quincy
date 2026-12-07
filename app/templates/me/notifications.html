@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "me/_notification_item.html" import notification_item %}
+{% from "me/_library.html" import pagination %}
+
+{% block title %}Notifikasi · Quincy{% endblock %}
+
+{% block content %}
+  <div class="catalog-header">
+    <h1>Notifikasi</h1>
+    <span class="count">{{ page.total }} notifikasi</span>
+  </div>
+  <p class="muted">Like dan Comment dari orang lain di karyamu.</p>
+
+  {% if page.items %}
+    <ul class="notif-list notif-list-page">{% for n in page.items %}{{ notification_item(n) }}{% endfor %}</ul>
+    {{ pagination(page, 'me.notifications', 'Halaman notifikasi') }}
+  {% else %}
+    <p class="muted">Belum ada notifikasi.</p>
+  {% endif %}
+{% endblock %}

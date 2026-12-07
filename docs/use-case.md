@@ -32,6 +32,10 @@ flowchart LR
         UC21(["Ubah username"])
         UC22(["Baca novel"])
         UC23(["Upload novel baru"])
+        UC24(["Lihat notifikasi"])
+        UC25(["Bookmark karya atau bab"])
+        UC26(["Lihat History baca"])
+        UC27(["Lihat daftar user"])
         UC17(["Delete comment"])
         UC9(["Report karya atau bab"])
         UC11(["Edit karya"])
@@ -40,17 +44,17 @@ flowchart LR
     end
 
     Guest --- UC1 & UC2 & UC22 & UC3 & UC14 & UC4 & UC5 & UC19
-    Reader & Admin --- UC1 & UC2 & UC22 & UC3 & UC14 & UC6 & UC18 & UC19 & UC20 & UC21 & UC15 & UC16
+    Reader & Admin --- UC1 & UC2 & UC22 & UC3 & UC14 & UC6 & UC18 & UC19 & UC20 & UC21 & UC15 & UC16 & UC24 & UC25 & UC26
     Reader --- UC7 & UC23 & UC8 & UC17 & UC9
     Uploader --- UC10 & UC11 & UC12
-    Admin --- UC11 & UC12 & UC17 & UC13
+    Admin --- UC11 & UC12 & UC17 & UC13 & UC27
 
     classDef actor fill:#e8f0fe,stroke:#3b5b92,color:#1a2740
     classDef read fill:#f4f8ff,stroke:#3b5b92,color:#1a2740
     classDef write fill:#e9f6ef,stroke:#1f7a4d,color:#1a2740
     class Guest,Reader,Uploader,Admin actor
-    class UC1,UC2,UC22,UC3,UC14,UC4,UC5,UC6,UC18,UC19 read
-    class UC7,UC23,UC8,UC10,UC15,UC16,UC17,UC9,UC11,UC12,UC13,UC20,UC21 write
+    class UC1,UC2,UC22,UC3,UC14,UC4,UC5,UC6,UC18,UC19,UC24,UC26,UC27 read
+    class UC7,UC23,UC8,UC10,UC15,UC16,UC17,UC9,UC11,UC12,UC13,UC20,UC21,UC25 write
 ```
 
 ## Peran dan hak akses
@@ -80,6 +84,11 @@ flowchart LR
 | Edit karya | - | - | Ya (karya sendiri) | Ya (semua karya) |
 | Delete karya | - | - | Ya (karya sendiri) | Ya (semua karya) |
 | Tangani laporan | - | - | - | Ya |
+| Lihat notifikasi (Like/Comment di karya sendiri) | - (ke Login) | Ya | Ya | Ya |
+| Bookmark karya atau bab | - (ke Login) | Ya | Ya | Ya |
+| Lihat History baca | - (ke Login) | Ya | Ya | Ya |
+| Halaman Setting (menu History, Bookmark, Log Out) | Ya (History/Bookmark ke Login) | Ya | Ya | Ya |
+| Lihat daftar user | - | - | - | Ya |
 
 Catatan tabel: "-" pada Sign Up/Login berarti aktor itu sudah login. Akun Admin masuk lewat formulir Login yang sama.
 
@@ -95,6 +104,9 @@ Catatan tabel: "-" pada Sign Up/Login berarti aktor itu sudah login. Akun Admin 
 | Comment pada karya atau bab, Delete comment | `sequence-comment.md` |
 | Lihat Profile, Lihat Profile pengguna lain, Ganti foto profil, Ubah username | `business-rules.md` bagian 1 dan 11 |
 | Baca novel, Upload novel baru (alurnya sama dengan komik, isi bab berupa teks) | `business-rules.md` bagian 3 dan 12 |
+| Lihat notifikasi | `business-rules.md` bagian 13 |
+| Bookmark karya atau bab, Lihat History baca, Setting | `business-rules.md` bagian 14 |
+| Lihat daftar user | `business-rules.md` bagian 15 |
 | Edit karya | `sequence-edit.md` |
 | Delete karya | `sequence-delete.md` |
 | Report karya atau bab, Tangani laporan | `sequence-report.md` |

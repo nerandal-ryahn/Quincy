@@ -4,7 +4,7 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.accounts import login_required
-from app.models import Comment, Like, Report, UserRole, Work, db
+from app.models import Comment, Like, Notification, Report, UserRole, Work, db
 from app.routes.read import CHAPTER_URL, chapter_url, get_chapter_or_404, render_chapter, render_work, work_url
 
 bp = Blueprint("interactions", __name__)
@@ -37,10 +37,20 @@ def read_comment_content():
     return content, None
 
 
+def notify_owner(work, like=None, comment=None):
+    """Tambahkan notifikasi untuk pemilik karya (disimpan bersama Like/Comment-nya dalam satu commit).
+
+    Like/Comment pemilik di karyanya sendiri tidak memunculkan notifikasi.
+    """
+    if work.owner_id != g.user.id:
+        db.session.add(Notification(recipient_id=work.owner_id, actor_id=g.user.id, work=work, like=like, comment=comment))
+
+
 def save_comment(comment):
-    """Simpan Comment. Hasil: True kalau berhasil."""
+    """Simpan Comment beserta notifikasinya. Hasil: True kalau berhasil."""
     try:
         db.session.add(comment)
+        notify_owner(comment.work, comment=comment)
         db.session.commit()
         return True
     except SQLAlchemyError:
@@ -57,9 +67,11 @@ def toggle_like(work_id):
     existing = Like.query.filter_by(work_id=work.id, user_id=g.user.id).first()
     try:
         if existing:
-            db.session.delete(existing)  # sudah Like -> Unlike
+            db.session.delete(existing)  # sudah Like -> Unlike; notifikasinya ikut terhapus (ON DELETE CASCADE)
         else:
-            db.session.add(Like(work=work, user_id=g.user.id))
+            new_like = Like(work=work, user_id=g.user.id)
+            db.session.add(new_like)
+            notify_owner(work, like=new_like)
         db.session.commit()
     except SQLAlchemyError:
         # Termasuk tekan ganda yang ditolak batasan unik: tidak pernah ada Like dobel.

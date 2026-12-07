@@ -1,11 +1,13 @@
 """Aturan akun dan pengecekan akses (login + role) yang dipakai banyak route."""
 
 import re
+from datetime import timedelta, timezone
 from functools import wraps
 
 from flask import abort, current_app, g, redirect, request, session, url_for
+from sqlalchemy.exc import SQLAlchemyError
 
-from app.models import User, db
+from app.models import User, db, utc_now
 
 # Username: huruf A-Z/a-z, angka, dan spasi, 3-300 karakter (business-rules.md bagian 1).
 USERNAME_PATTERN = r"[A-Za-z0-9 ]{3,300}"
@@ -54,11 +56,30 @@ def validate_account(username, email, password):
     return errors
 
 
+ACTIVE_UPDATE_INTERVAL = timedelta(minutes=5)
+
+
 def load_logged_in_user():
     """Dijalankan sebelum setiap request: isi g.user dengan user yang login, atau None (Guest)."""
     user_id = session.get("user_id")
     # Diambil ulang dari database tiap request, supaya perubahan role langsung terasa.
     g.user = db.session.get(User, user_id) if user_id else None
+    if g.user is not None:
+        mark_active(g.user)
+
+
+def mark_active(user):
+    """Catat waktu terakhir aktif. Paling sering 5 menit sekali, supaya database tidak ditulis di setiap klik."""
+    now = utc_now()
+    last = user.last_active_at
+    if last is not None and last.tzinfo is None:
+        last = last.replace(tzinfo=timezone.utc)  # SQLite membuang zona waktu; isinya selalu UTC
+    if last is None or now - last >= ACTIVE_UPDATE_INTERVAL:
+        user.last_active_at = now
+        try:
+            db.session.commit()
+        except SQLAlchemyError:
+            db.session.rollback()  # gagal mencatat waktu aktif tidak boleh membuat halaman gagal dibuka
 
 
 def is_safe_next(target):

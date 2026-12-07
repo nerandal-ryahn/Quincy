@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_users.html" import user_link %}
+{% from "me/_library.html" import pagination %}
+
+{% block title %}Users · Quincy{% endblock %}
+
+{% block content %}
+  <div class="catalog-header">
+    <h1>Users</h1>
+    <span class="count">{{ page.total }} akun</span>
+  </div>
+  <p class="muted">Semua akun yang terdaftar, Sign Up terbaru paling atas. Waktu dalam WITA.</p>
+
+  {# Tabel lebar: di HP bisa digeser ke samping di dalam kotaknya sendiri #}
+  <div class="table-wrap">
+    <table class="user-table">
+      <thead>
+        <tr><th>Username</th><th>Email kampus</th><th>Role</th><th>Sign Up</th><th>Terakhir aktif</th></tr>
+      </thead>
+      <tbody>
+        {% for user in page.items %}
+          <tr>
+            <td>{{ user_link(user) }}</td>
+            <td>{{ user.campus_email }}</td>
+            <td><span class="role-badge role-{{ user.role.name | lower }}">{{ user.role.name | capitalize }}</span></td>
+            <td>{{ user.created_at | local_time }}</td>
+            <td>
+              {% if user.last_active_at %}
+                {{ user.last_active_at | time_ago }}<span class="muted cell-sub">{{ user.last_active_at | local_time }}</span>
+              {% else %}
+                <span class="muted">Belum pernah</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {{ pagination(page, 'admin.users', 'Halaman daftar user') }}
+  <p class="hint">"Terakhir aktif" diperbarui paling sering 5 menit sekali saat user membuka halaman web dalam keadaan login.</p>
+{% endblock %}

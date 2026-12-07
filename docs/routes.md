@@ -30,6 +30,18 @@ URL bab komik dan novel memakai satu route yang sama (`read.read_chapter`); awal
 | POST | `/profile/avatar` | Ganti foto profil (field `avatar`, hasil crop dari browser) | R U A | `business-rules.md` bagian 11 |
 | GET | `/users/<username>` | Profile publik: foto, username, komik, novel, dan ilustrasi miliknya. Milik sendiri diarahkan ke `/profile` | G R U A | `business-rules.md` bagian 11 |
 
+## Notifikasi, Setting, History, Bookmark (setelah MVP)
+
+| Method | URL | Halaman | Akses | Diagram |
+|---|---|---|---|---|
+| GET | `/notifications` | Daftar notifikasi (20 per halaman). `?panel=1` = potongan HTML untuk panel lonceng. Membuka = semua ditandai dibaca | R U A | `business-rules.md` bagian 13 |
+| GET | `/settings` | Menu History, Bookmark, Log Out (Guest: Login) | G R U A | `business-rules.md` bagian 14 |
+| GET | `/history` | Bab yang pernah dibaca, terbaru dulu | R U A | `business-rules.md` bagian 14 |
+| GET | `/bookmarks` | Daftar Bookmark (sampul + detail) | R U A | `business-rules.md` bagian 14 |
+| POST | `/works/<id>/bookmark` | Bookmark/batal Bookmark seluruh karya | R U A (Guest ke Login) | `business-rules.md` bagian 14 |
+| POST | `/comics/<id>/chapters/<n>/bookmark`, `/novels/<id>/chapters/<n>/bookmark` | Bookmark/batal Bookmark satu bab | R U A (Guest ke Login) | `business-rules.md` bagian 14 |
+| POST | `/bookmarks/<bookmark_id>/delete` | Hapus satu Bookmark dari daftar | pemilik Bookmark | `business-rules.md` bagian 14 |
+
 ## Upload
 
 | Method | URL | Halaman | Akses | Diagram |
@@ -67,6 +79,7 @@ Guest yang membuka URL Upload diarahkan ke `/login?next=...`.
 | Method | URL | Aksi | Akses | Diagram |
 |---|---|---|---|---|
 | GET | `/admin/reports` | Daftar laporan `OPEN`, terbaru dulu | A | `sequence-report.md` |
+| GET | `/admin/users` | Daftar semua akun: username, email, role, Sign Up, terakhir aktif (50 per halaman) | A | `business-rules.md` bagian 15 |
 | POST | `/admin/reports/<report_id>/resolve` | Tandai laporan selesai (`RESOLVED`) | A | `sequence-report.md` |
 
 Admin yang Delete karya dari laporan memakai `/works/<id>/delete`.

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Setting · Quincy{% endblock %}
+
+{# Setting di navbar (beda dengan Setting baca novel): menu History, Bookmark, dan Log Out.
+   History dan Bookmark hanya untuk user login; Guest yang mengklik diarahkan ke Login. #}
+{% block content %}
+  <h1>Setting</h1>
+  <div class="choice-list settings-menu">
+    <a class="choice" href="{{ url_for('me.history') }}">
+      {{ icon('clock') }}
+      <span><strong>History</strong><span class="muted">Bab komik dan novel yang pernah kamu baca.</span></span>
+    </a>
+    <a class="choice" href="{{ url_for('me.bookmarks') }}">
+      {{ icon('bookmark') }}
+      <span><strong>Bookmark</strong><span class="muted">Karya dan bab yang kamu simpan.</span></span>
+    </a>
+    {% if g.user %}
+      <button type="button" class="choice" data-logout>
+        {{ icon('logout') }}
+        <span><strong>Log Out</strong><span class="muted">Keluar dari akun @{{ g.user.username }}.</span></span>
+      </button>
+    {% else %}
+      <a class="choice" href="{{ url_for('auth.login', next=url_for('me.settings')) }}">
+        {{ icon('login') }}
+        <span><strong>Login</strong><span class="muted">Login untuk memakai History dan Bookmark.</span></span>
+      </a>
+    {% endif %}
+  </div>
+{% endblock %}

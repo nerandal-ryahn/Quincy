@@ -1,7 +1,17 @@
-{# Header halaman baca bab (komik dan novel): hanya judul karya dan nomor bab, menggantikan navbar biasa #}
+{# Header halaman baca bab (komik dan novel): judul karya dan nomor bab, menggantikan navbar biasa.
+   Ikon di kanan: Bookmark bab ini (Guest yang menekan diarahkan ke Login). #}
+{% from "_icons.html" import icon %}
 <header class="reader-header">
   <div class="reader-header-inner">
-    <h1 class="reader-title">{{ work.title }}</h1>
-    <p class="reader-subtitle">Bab {{ chapter.chapter_number }} · {{ chapter.title }}</p>
+    <div class="reader-heading">
+      <h1 class="reader-title">{{ work.title }}</h1>
+      <p class="reader-subtitle">Bab {{ chapter.chapter_number }} · {{ chapter.title }}</p>
+    </div>
+    <form method="post" action="{{ url_for('me.toggle_chapter_bookmark', kind=url_kind(work), work_id=work.id, chapter_number=chapter.chapter_number) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="reader-bookmark{{ ' is-bookmarked' if bookmarked }}"
+              aria-pressed="{{ 'true' if bookmarked else 'false' }}"
+              aria-label="Bookmark Bab {{ chapter.chapter_number }}" title="Bookmark bab ini">{{ icon('bookmark') }}</button>
+    </form>
   </div>
 </header>

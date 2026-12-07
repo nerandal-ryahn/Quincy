@@ -1,0 +1,11 @@
+{# Isi panel lonceng (potongan HTML, dimuat static/js/main.js ke dalam #notif-panel). #}
+{% from "me/_notification_item.html" import notification_item %}
+<div class="notif-panel-head">
+  <strong>Notifikasi</strong>
+  <a href="{{ url_for('me.notifications') }}">Lihat semua</a>
+</div>
+{% if items %}
+  <ul class="notif-list">{% for n in items %}{{ notification_item(n) }}{% endfor %}</ul>
+{% else %}
+  <p class="notif-empty">Belum ada notifikasi. Notifikasi muncul saat ada yang Like atau Comment di karyamu.</p>
+{% endif %}

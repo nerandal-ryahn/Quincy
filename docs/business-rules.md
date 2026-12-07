@@ -151,8 +151,35 @@ Aturan teks yang tampil ke pengguna:
 | Font: Default (font web), Palatino Linotype, Gabriela, Noto Serif, Spectral, Noticia Text, Times New Roman, PT Serif Caption, Alegreya, Merriweather. Palatino dan Times New Roman memakai font bawaan perangkat (di HP Android diganti font serif lain); sisanya disimpan di server (lisensi SIL OFL). | Pemilik (5-10 font dari desain) |
 | Setting disimpan di browser masing-masing (berlaku juga untuk Guest, untuk semua novel). Ganti browser/perangkat = kembali ke setting awal. Setting awal: Tema Situs, Default, 18 px, jarak baris 1,7, jarak paragraf 16 px, tanpa indentasi, rata kiri. | Pemilik (simpan di browser), Tim (nilai awal) |
 
-## 13. Di luar MVP (jangan dibuat)
-Login dengan Google, Fav, halaman Pengaturan, balasan Comment, Like pada Comment, notifikasi, draft karya, hapus satu bab, verifikasi email lewat link, Report untuk Comment.
+## 13. Notifikasi
+
+| Aturan | Sumber |
+|---|---|
+| Pemilik karya mendapat notifikasi setiap ada Like atau Comment di karyanya (termasuk Comment di bab dan dari Admin). Like/Comment pemilik di karyanya sendiri tidak memunculkan notifikasi. | Pemilik (notifikasi), Tim (karya sendiri) |
+| Isi notifikasi: foto + username pelaku, Like atau Comment, jenis dan judul karya, nomor bab (untuk Comment bab), isi Comment, waktu. Klik menuju tempat Like/Comment itu. | Pemilik |
+| Lonceng di navbar: laptop di kanan kotak Search; HP di kiri tombol Login (Guest) atau foto profil (login). Angka merah = jumlah belum dibaca, lebih dari 99 ditulis "99+". | Pemilik |
+| Klik lonceng membuka panel 10 notifikasi terbaru + link "Lihat semua" (halaman `/notifications`, 20 per halaman). Membuka panel atau halaman itu membuat semua notifikasi dianggap dibaca. Guest yang mengklik lonceng diarahkan ke Login. | Pemilik |
+| Unlike atau Delete comment ikut menghapus notifikasinya. Delete karya ikut menghapus semua notifikasi karya itu. | Pemilik (Unlike), Tim (lainnya) |
+
+## 14. Bookmark, History, dan Setting
+
+| Aturan | Sumber |
+|---|---|
+| Bookmark untuk seluruh karya (komik, novel, ilustrasi; tombol di sebelah Like) atau untuk satu bab komik/novel (ikon di pojok kanan header halaman baca bab). Tekan sekali menyimpan, tekan lagi membatalkan. | Pemilik |
+| Bookmark dan History hanya untuk user login (Reader, Uploader, Admin). Guest yang menekan Bookmark atau membuka History/Bookmark diarahkan ke Login. | Pemilik |
+| Daftar Bookmark: sampul di kiri; di kanan judul karya, lalu "Bab N · judul bab" (atau "Seluruh karya"). Terbaru dulu, 20 per halaman, bisa dihapus satu per satu. | Pemilik (tampilan), Tim (urutan) |
+| History: bab komik/novel yang dibuka user login, satu baris per bab (dibuka lagi = naik ke atas), terbaru dulu, 20 per halaman. Disimpan di database, jadi sama di semua perangkat. | Pemilik (History, hanya login), Tim (satu baris per bab) |
+| Setting (ikon gear di navbar, di kiri lonceng; beda dengan Setting baca novel): halaman menu berisi History, Bookmark, dan Log Out (Guest: Login). Log Out tetap ada juga di navbar dan Profile. | Pemilik |
+
+## 15. Admin: daftar user
+
+| Aturan | Sumber |
+|---|---|
+| Menu "Users" khusus Admin (di sebelah Laporan) berisi semua akun: username (link ke Profile), email kampus, role, waktu Sign Up, dan terakhir aktif. Sign Up terbaru di atas, 50 per halaman. Waktu ditampilkan dalam WITA. | Pemilik (isi), Tim (urutan, WITA) |
+| "Terakhir aktif" = terakhir membuka halaman web saat login, dicatat paling sering 5 menit sekali supaya database tidak ditulis di setiap klik. Akun yang belum pernah aktif sejak fitur ini ada tertulis "Belum pernah". | Tim |
+
+## 16. Di luar MVP (jangan dibuat)
+Login dengan Google, Fav, halaman Pengaturan akun, balasan Comment, Like pada Comment, draft karya, hapus satu bab, verifikasi email lewat link, Report untuk Comment.
 
 ---
 

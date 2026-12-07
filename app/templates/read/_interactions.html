@@ -1,4 +1,5 @@
-{# Like dan Comment di halaman karya. Di-include oleh read/comic.html dan read/illustration.html. #}
+{# Like, Bookmark, dan Comment di halaman karya. Di-include oleh read/comic.html dan read/illustration.html. #}
+{% from "_icons.html" import icon %}
 {# Butuh: work, liked, comments, comment_action, comment_text, comment_error, retry (dikirim render_work di read.py). #}
 <section class="work-section like-row" id="like">
   {# Semua user yang login bisa Like, termasuk Admin #}
@@ -11,6 +12,12 @@
     </form>
   {% endif %}
   <span class="count">{{ work.likes | length }} Like</span>
+  {# Bookmark seluruh karya. Guest juga melihat tombolnya; menekannya mengarahkan ke Login. #}
+  <form method="post" action="{{ url_for('me.toggle_work_bookmark', work_id=work.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn {{ 'btn-primary is-bookmarked' if bookmarked else 'btn-secondary' }}"
+            aria-pressed="{{ 'true' if bookmarked else 'false' }}">{{ icon('bookmark') }}<span>Bookmark</span></button>
+  </form>
 </section>
 
 {% set page_url = work_url(work) %}

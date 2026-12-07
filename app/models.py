@@ -48,6 +48,8 @@ class User(db.Model):
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
     # Foto profil hasil crop (persegi, dibulatkan lewat CSS). Kosong = tampil ikon orang.
     avatar_url = db.Column(db.String(255))
+    # Terakhir membuka halaman web saat login (untuk daftar user di halaman Admin). Kosong = belum pernah.
+    last_active_at = db.Column(db.DateTime)
 
     works =db.relationship("Work", back_populates="owner")
 
@@ -207,3 +209,63 @@ class Report(db.Model):
     work = db.relationship("Work", back_populates="reports")
     chapter = db.relationship("Chapter", back_populates="reports")
     reporter = db.relationship("User")
+
+
+class Notification(db.Model):
+    """Notifikasi untuk pemilik karya: ada orang yang Like atau Comment di karyanya.
+
+    Semua foreign key memakai ON DELETE CASCADE, jadi notifikasi ikut hilang kalau Like-nya dibatalkan (Unlike),
+    Comment-nya dihapus, karyanya dihapus, atau akunnya dihapus. Database yang menghapus, bukan kode Python.
+    """
+
+    __tablename__ = "notifications"
+    __table_args__ = (db.Index("ix_notifications_recipient_created", "recipient_id", "created_at"),)
+
+    id = db.Column(db.String(36), primary_key=True, default=new_id)
+    recipient_id = db.Column(db.String(36), db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    actor_id = db.Column(db.String(36), db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    work_id = db.Column(db.String(36), db.ForeignKey("works.id", ondelete="CASCADE"), nullable=False)
+    # Salah satu terisi: like_id (notifikasi Like) atau comment_id (notifikasi Comment).
+    like_id = db.Column(db.String(36), db.ForeignKey("likes.id", ondelete="CASCADE"))
+    comment_id = db.Column(db.String(36), db.ForeignKey("comments.id", ondelete="CASCADE"))
+    is_read = db.Column(db.Boolean, nullable=False, default=False)
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+
+    recipient = db.relationship("User", foreign_keys=[recipient_id])
+    actor = db.relationship("User", foreign_keys=[actor_id])
+    work = db.relationship("Work")
+    like = db.relationship("Like")
+    comment = db.relationship("Comment")
+
+
+class Bookmark(db.Model):
+    """Karya atau bab yang disimpan user. chapter_id kosong = bookmark seluruh karya."""
+
+    __tablename__ = "bookmarks"
+    __table_args__ = (db.Index("ix_bookmarks_user_created", "user_id", "created_at"),)
+
+    id = db.Column(db.String(36), primary_key=True, default=new_id)
+    user_id = db.Column(db.String(36), db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    work_id = db.Column(db.String(36), db.ForeignKey("works.id", ondelete="CASCADE"), nullable=False)
+    chapter_id = db.Column(db.String(36), db.ForeignKey("chapters.id", ondelete="CASCADE"))
+    created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+
+    work = db.relationship("Work")
+    chapter = db.relationship("Chapter")
+
+
+class ReadingHistory(db.Model):
+    """Bab komik/novel yang pernah dibuka user login. Satu baris per bab; dibuka lagi = waktunya diperbarui."""
+
+    __tablename__ = "reading_history"
+    __table_args__ = (
+        db.UniqueConstraint("user_id", "chapter_id"),
+        db.Index("ix_reading_history_user_read", "user_id", "read_at"),
+    )
+
+    id = db.Column(db.String(36), primary_key=True, default=new_id)
+    user_id = db.Column(db.String(36), db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    chapter_id = db.Column(db.String(36), db.ForeignKey("chapters.id", ondelete="CASCADE"), nullable=False)
+    read_at = db.Column(db.DateTime, nullable=False, default=utc_now)
+
+    chapter = db.relationship("Chapter")

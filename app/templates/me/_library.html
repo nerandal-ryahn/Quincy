@@ -1,0 +1,29 @@
+{# Bagian yang dipakai halaman History dan Bookmark: baris sampul di kiri + detail di kanan, dan tombol halaman. #}
+
+{# Gambar sampul: komik/novel memakai sampulnya, ilustrasi memakai gambarnya sendiri. #}
+{% macro cover(work) -%}
+  {% set file = work.cover_url if work.type != 'illustration' else work.image.file_url %}
+  <img class="library-cover" src="{{ url_for('static', filename=file) }}" alt="" loading="lazy">
+{%- endmacro %}
+
+{% macro type_label(work) -%}
+  {{ {'comic': 'Komik', 'novel': 'Novel'}.get(work.type, 'Ilustrasi') }}
+{%- endmacro %}
+
+{% macro pagination(page, endpoint, label) %}
+  {% if page.pages > 1 %}
+    <nav class="pagination" aria-label="{{ label }}">
+      {% if page.has_prev %}
+        <a class="btn btn-secondary" href="{{ url_for(endpoint, page=page.prev_num) }}">‹ Lebih baru</a>
+      {% else %}
+        <span class="btn btn-secondary is-disabled" aria-hidden="true">‹ Lebih baru</span>
+      {% endif %}
+      <span class="muted">Halaman {{ page.page }} dari {{ page.pages }}</span>
+      {% if page.has_next %}
+        <a class="btn btn-secondary" href="{{ url_for(endpoint, page=page.next_num) }}">Lebih lama ›</a>
+      {% else %}
+        <span class="btn btn-secondary is-disabled" aria-hidden="true">Lebih lama ›</span>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% endmacro %}

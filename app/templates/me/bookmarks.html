@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "me/_library.html" import cover, type_label, pagination %}
+
+{% block title %}Bookmark · Quincy{% endblock %}
+
+{# Sampul di kiri, detail di kanan: judul karya, lalu bab yang di-Bookmark (atau "Seluruh karya"). #}
+{% block content %}
+  <div class="catalog-header">
+    <h1>Bookmark</h1>
+    <span class="count">{{ items.total }} tersimpan</span>
+  </div>
+  <p class="muted">Bookmark karya dari halaman karya (tombol Bookmark di sebelah Like), atau bab dari ikon di pojok kanan atas halaman baca bab.</p>
+
+  {% if items.items %}
+    <ul class="library-list">
+      {% for item in items.items %}
+        <li class="library-row">
+          <a class="library-item" href="{{ chapter_url(item.chapter) if item.chapter else work_url(item.work) }}">
+            {{ cover(item.work) }}
+            <span class="library-info">
+              <strong class="library-title">{{ item.work.title }}</strong>
+              {% if item.chapter %}
+                <span class="library-detail">Bab {{ item.chapter.chapter_number }} · {{ item.chapter.title }}</span>
+              {% else %}
+                <span class="library-detail">Seluruh karya</span>
+              {% endif %}
+              <span class="library-meta">{{ type_label(item.work) }} · disimpan {{ item.created_at | time_ago }}</span>
+            </span>
+          </a>
+          <form method="post" action="{{ url_for('me.delete_bookmark', bookmark_id=item.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-secondary btn-small" aria-label="Delete bookmark {{ item.work.title }}">Delete</button>
+          </form>
+        </li>
+      {% endfor %}
+    </ul>
+    {{ pagination(items, 'me.bookmarks', 'Halaman Bookmark') }}
+  {% else %}
+    <p class="muted">Belum ada Bookmark.</p>
+  {% endif %}
+  <p class="auth-switch"><a class="btn btn-secondary" href="{{ url_for('me.settings') }}">Kembali ke Setting</a></p>
+{% endblock %}

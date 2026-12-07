@@ -1,0 +1,28 @@
+{# Satu notifikasi: siapa, Like atau Comment, di karya apa (dan bab berapa), isi Comment, kapan. #}
+{% from "_users.html" import avatar_image %}
+
+{% macro notification_item(n) %}
+  {% set kind = {'comic': 'komik', 'novel': 'novel'}.get(n.work.type, 'ilustrasi') %}
+  {% set chapter = n.comment.chapter if n.comment else None %}
+  {% if n.comment and chapter %}
+    {% set target = chapter_url(chapter, _anchor='comments') %}
+  {% elif n.comment %}
+    {% set target = work_url(n.work, _anchor='comments') %}
+  {% else %}
+    {% set target = work_url(n.work, _anchor='like') %}
+  {% endif %}
+  <li class="notif-item{{ ' is-unread' if not n.is_read }}">
+    <a href="{{ target }}">
+      <span class="notif-avatar">{{ avatar_image(n.actor) }}</span>
+      <span class="notif-text">
+        <span>
+          <strong>@{{ n.actor.username }}</strong>
+          {{ 'menulis Comment di' if n.comment else 'memberi Like pada' }} {{ kind }}
+          <strong>"{{ n.work.title }}"</strong>{% if chapter %} · Bab {{ chapter.chapter_number }}{% endif %}
+        </span>
+        {% if n.comment %}<span class="notif-quote">"{{ n.comment.content | truncate(140) }}"</span>{% endif %}
+        <span class="notif-time">{{ n.created_at | time_ago }}{% if not n.is_read %} · <span class="notif-new">Baru</span>{% endif %}</span>
+      </span>
+    </a>
+  </li>
+{% endmacro %}

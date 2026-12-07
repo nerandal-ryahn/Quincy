@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "me/_library.html" import cover, type_label, pagination %}
+
+{% block title %}History · Quincy{% endblock %}
+
+{% block content %}
+  <div class="catalog-header">
+    <h1>History</h1>
+    <span class="count">{{ entries.total }} bab</span>
+  </div>
+  <p class="muted">Bab komik dan novel yang pernah kamu buka, terakhir dibaca paling atas.</p>
+
+  {% if entries.items %}
+    <ul class="library-list">
+      {% for entry in entries.items %}
+        {% set chapter = entry.chapter %}
+        <li>
+          <a class="library-item" href="{{ chapter_url(chapter) }}">
+            {{ cover(chapter.work) }}
+            <span class="library-info">
+              <strong class="library-title">{{ chapter.work.title }}</strong>
+              <span class="library-detail">Bab {{ chapter.chapter_number }} · {{ chapter.title }}</span>
+              <span class="library-meta">{{ type_label(chapter.work) }} · dibaca {{ entry.read_at | time_ago }}</span>
+            </span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+    {{ pagination(entries, 'me.history', 'Halaman History') }}
+  {% else %}
+    <p class="muted">Belum ada bab yang kamu baca.</p>
+    <a class="btn btn-primary" href="{{ url_for('main.index') }}">Cari bacaan di beranda</a>
+  {% endif %}
+  <p class="auth-switch"><a class="btn btn-secondary" href="{{ url_for('me.settings') }}">Kembali ke Setting</a></p>
+{% endblock %}

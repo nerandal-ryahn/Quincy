@@ -12,6 +12,7 @@ from app.routes.auth import bp as auth_bp
 from app.routes.edit import bp as edit_bp
 from app.routes.interactions import bp as interactions_bp
 from app.routes.main import bp as main_bp
+from app.routes.me import bp as me_bp
 from app.routes.read import bp as read_bp
 from app.routes.upload import bp as upload_bp
 from app.uploads import MAX_TOTAL_UPLOAD_SIZE
@@ -51,6 +52,7 @@ def create_app(test_config=None):
     app.register_blueprint(interactions_bp)
     app.register_blueprint(edit_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(me_bp)
     app.cli.add_command(create_admin)
     app.cli.add_command(seed_demo)
     app.cli.add_command(unseed_demo)
@@ -97,6 +99,9 @@ NEW_COLUMNS = [
     ]),
     ("chapters", "content", [  # Isi bab novel (database.md, tabel chapters)
         "ALTER TABLE chapters ADD COLUMN content TEXT",
+    ]),
+    ("users", "last_active_at", [  # Terakhir aktif (database.md, tabel users)
+        "ALTER TABLE users ADD COLUMN last_active_at DATETIME",
     ]),
 ]
 

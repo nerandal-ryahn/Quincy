@@ -1,10 +1,11 @@
 """Halaman karya yang bisa dibuka semua orang, termasuk Guest: detail komik/novel, baca bab, ilustrasi."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from flask import Blueprint, abort, g, render_template, request, url_for
+from sqlalchemy.exc import SQLAlchemyError
 
-from app.models import Chapter, Comic, Comment, Illustration, Like, Novel, db
+from app.models import Bookmark, Chapter, Comic, Comment, Illustration, Like, Novel, ReadingHistory, db, utc_now
 
 bp = Blueprint("read", __name__)
 
@@ -30,7 +31,23 @@ def novel_detail(novel_id):
 
 @bp.route(CHAPTER_URL)
 def read_chapter(kind, work_id, chapter_number):
-    return render_chapter(get_chapter_or_404(kind, work_id, chapter_number))
+    chapter = get_chapter_or_404(kind, work_id, chapter_number)
+    if g.user:
+        record_history(chapter)
+    return render_chapter(chapter)
+
+
+def record_history(chapter):
+    """Simpan bab yang dibuka ke History user. Bab yang sama cukup diperbarui waktunya."""
+    entry = ReadingHistory.query.filter_by(user_id=g.user.id, chapter_id=chapter.id).first()
+    if entry:
+        entry.read_at = utc_now()
+    else:
+        db.session.add(ReadingHistory(user_id=g.user.id, chapter=chapter))
+    try:
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()  # History gagal disimpan tidak boleh menghalangi orang membaca
 
 
 @bp.route("/illustrations/<illustration_id>")
@@ -76,6 +93,14 @@ def get_chapter_or_404(kind, work_id, chapter_number):
     return chapter
 
 
+def is_bookmarked(work, chapter=None):
+    """Apakah user yang login sudah Bookmark karya ini (chapter=None) atau bab ini."""
+    if g.user is None:
+        return False
+    chapter_id = chapter.id if chapter else None
+    return Bookmark.query.filter_by(user_id=g.user.id, work_id=work.id, chapter_id=chapter_id).first() is not None
+
+
 def paginate_comments(query):
     """Comment terbaru dulu, 20 per halaman. Nomor halaman dari ?comments_page=."""
     return query.order_by(Comment.created_at.desc()).paginate(
@@ -100,6 +125,7 @@ def render_work(work, comment_text="", comment_error=None, retry=False):
         template,
         work=work,
         liked=liked,
+        bookmarked=is_bookmarked(work),
         comments=comments,
         comment_action=url_for("interactions.add_comment", work_id=work.id),
         comment_text=comment_text,
@@ -119,6 +145,7 @@ def render_chapter(chapter, comment_text="", comment_error=None, retry=False):
         "read/chapter.html" if work.type == "comic" else "read/novel_chapter.html",
         work=work,
         chapter=chapter,
+        bookmarked=is_bookmarked(work, chapter),
         previous_chapter=previous_chapter,
         next_chapter=next_chapter,
         comments=paginate_comments(Comment.query.filter_by(chapter_id=chapter.id)),
@@ -147,3 +174,14 @@ def time_ago(moment):
     if seconds < 7 * 86400:
         return f"{int(seconds // 86400)} hari lalu"
     return moment.strftime("%d/%m/%Y")
+
+
+WITA = timezone(timedelta(hours=8), "WITA")  # zona waktu Banjarmasin (kampus UIN Antasari)
+
+
+@bp.app_template_filter("local_time")
+def local_time(moment):
+    """Contoh: "07/12/2026 21:05 WITA". Database menyimpan UTC, jadi diubah ke WITA saat ditampilkan."""
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(WITA).strftime("%d/%m/%Y %H:%M WITA")

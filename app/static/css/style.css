@@ -784,7 +784,7 @@ body {
 
 .filter-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr); /* Semua, Komik, Novel, Ilustrasi */
   gap: 8px;
   margin-bottom: 16px;
 }
@@ -1553,4 +1553,385 @@ body {
   .card:hover .card-image {
     transform: none;
   }
+}
+
+
+/* ---------- Navbar: tombol Setting (gear) dan lonceng notifikasi ---------- */
+.nav-icon {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--nav-hover);
+  color: #fff;
+  transition: background-color var(--ease), box-shadow var(--ease);
+}
+
+.nav-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.nav-icon:hover,
+.nav-icon.is-active,
+.nav-icon[aria-expanded="true"] {
+  background: rgb(255 255 255 / 28%);
+  box-shadow: 0 0 14px var(--nav-glow);
+}
+
+/* Bulatan merah jumlah notifikasi belum dibaca, di pojok kanan atas lonceng (lebih dari 99 jadi "99+") */
+.notif-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--nav-bg);
+  border-radius: 10px;
+  background: #e5484d;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.notif {
+  position: relative;
+}
+
+/* Panel notifikasi. HP: selebar layar tepat di bawah navbar. Laptop: kotak di bawah lonceng. */
+.notif-panel {
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  left: 12px;
+  z-index: 30;
+  max-height: 70vh;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 55%);
+  color: var(--text);
+}
+
+.notif-panel-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.notif-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notif-list-page {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.notif-item + .notif-item {
+  border-top: 1px solid var(--border);
+}
+
+.notif-item a {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  color: var(--text);
+  transition: background-color var(--ease);
+}
+
+.notif-item a:hover {
+  background: var(--surface-raised);
+}
+
+.notif-item.is-unread a {
+  background: var(--accent-soft); /* notifikasi baru diberi latar teal tipis */
+}
+
+.notif-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--muted);
+}
+
+.notif-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.notif-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.notif-quote {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.notif-time {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.notif-new {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.notif-empty {
+  margin: 0;
+  padding: 16px;
+  color: var(--muted);
+}
+
+@media (min-width: 768px) {
+  .notif-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: -8px;
+    left: auto;
+    width: 380px;
+  }
+}
+
+/* HP sempit: ikon di tombol Login/Sign Up disembunyikan supaya gear + lonceng + dua tombol tetap muat */
+@media (max-width: 420px) {
+  .navbar-actions {
+    gap: 6px;
+  }
+
+  .navbar-actions .btn .icon {
+    display: none;
+  }
+
+  .navbar-actions .btn {
+    padding: 8px 10px;
+  }
+}
+
+/* ---------- Halaman Setting: tombol menu dengan ikon di kiri ---------- */
+.settings-menu .choice {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-menu .choice > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.settings-menu .choice .icon {
+  width: 26px;
+  height: 26px;
+  color: var(--accent);
+}
+
+.settings-menu .muted {
+  text-align: left;
+}
+
+/* ---------- History dan Bookmark: sampul di kiri, detail di kanan ---------- */
+.library-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.library-item {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color var(--ease), background-color var(--ease), box-shadow var(--ease);
+}
+
+.library-item:hover {
+  border-color: var(--accent);
+  background: var(--surface-raised);
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+
+.library-cover {
+  flex-shrink: 0;
+  width: 64px;
+  height: 88px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--surface-raised);
+}
+
+.library-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.library-title {
+  overflow-wrap: anywhere;
+}
+
+.library-detail {
+  color: var(--accent);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.library-meta {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* ---------- Tombol Bookmark ---------- */
+.like-row {
+  flex-wrap: wrap;
+}
+
+.is-bookmarked .icon {
+  fill: currentColor; /* ikon bookmark terisi penuh kalau sudah disimpan */
+}
+
+.reader-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.reader-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.reader-bookmark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  transition: background-color var(--ease), box-shadow var(--ease);
+}
+
+.reader-bookmark:hover {
+  background: var(--accent-soft);
+  box-shadow: 0 0 14px var(--accent-glow);
+}
+
+.reader-bookmark:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Admin: daftar user ---------- */
+.table-wrap {
+  margin-top: 16px;
+  overflow-x: auto; /* tabel lebar bisa digeser di HP tanpa melebarkan halaman */
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.user-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.user-table th,
+.user-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.user-table th {
+  background: var(--surface);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.user-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.user-table td:first-child {
+  max-width: 260px;
+}
+
+.cell-sub {
+  display: block;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-raised);
+  font-size: 0.8rem;
+}
+
+.role-admin {
+  background: rgb(229 72 77 / 20%);
+  color: #ff9b9e;
+}
+
+.role-uploader {
+  background: var(--accent-soft);
+  color: var(--accent);
 }

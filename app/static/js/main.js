@@ -6,6 +6,55 @@ document.querySelectorAll("[data-logout]").forEach((button) => {
   });
 });
 
+// Lonceng notifikasi: klik membuka panel kecil berisi notifikasi terbaru (diambil dari server saat dibuka).
+// Server sekaligus menandai semua notifikasi sudah dibaca, jadi angka merah langsung dihapus.
+// Tanpa JavaScript, lonceng tetap link biasa ke halaman notifikasi.
+const notifToggle = document.getElementById("notif-toggle");
+const notifPanel = document.getElementById("notif-panel");
+if (notifToggle && notifPanel) {
+  const closePanel = () => {
+    notifPanel.hidden = true;
+    notifToggle.setAttribute("aria-expanded", "false");
+  };
+
+  notifToggle.addEventListener("click", async (event) => {
+    event.preventDefault();
+    if (!notifPanel.hidden) {
+      closePanel();
+      return;
+    }
+    notifPanel.hidden = false;
+    notifToggle.setAttribute("aria-expanded", "true");
+    notifPanel.innerHTML = '<p class="notif-empty">Memuat...</p>';
+    try {
+      const response = await fetch(`${notifToggle.href}?panel=1`);
+      // Session habis: server mengalihkan ke Login, jadi buka halamannya langsung.
+      if (response.redirected) {
+        window.location.href = notifToggle.href;
+        return;
+      }
+      if (!response.ok) throw new Error(response.status);
+      notifPanel.innerHTML = await response.text(); // HTML dari server kita sendiri, teksnya sudah di-escape Jinja
+      notifToggle.querySelector(".notif-badge")?.remove();
+      notifToggle.setAttribute("aria-label", "Notifikasi");
+    } catch {
+      notifPanel.innerHTML =
+        '<p class="notif-empty"><strong>Failed!</strong><br>Notifikasi gagal dimuat karena jaringan tidak stabil. Coba lagi.</p>';
+    }
+  });
+
+  // Klik di luar panel atau tombol Esc menutup panel.
+  document.addEventListener("click", (event) => {
+    if (!notifPanel.hidden && !notifPanel.contains(event.target) && !notifToggle.contains(event.target)) closePanel();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !notifPanel.hidden) {
+      closePanel();
+      notifToggle.focus();
+    }
+  });
+}
+
 // Link/tombol ber-atribut data-open-dialog membuka popup (contoh: daftar bab di halaman baca).
 // Tanpa JavaScript, link itu tetap berfungsi biasa (membuka halaman komik).
 document.querySelectorAll("[data-open-dialog]").forEach((opener) => {

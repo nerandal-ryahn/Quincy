@@ -37,7 +37,8 @@
         {{ nav_link('main.search', 'Search', endpoint == 'main.search', 'search', 'nav-link-search') }}
         {# Guest juga melihat Upload (menu sama dengan user login); halaman Upload mengarahkan Guest ke Login. #}
         {% if g.user and g.user.role.name == 'ADMIN' %}
-          {{ nav_link('admin.reports', 'Laporan', endpoint.startswith('admin.'), 'flag') }}
+          {{ nav_link('admin.reports', 'Laporan', endpoint == 'admin.reports', 'flag') }}
+          {{ nav_link('admin.users', 'Users', endpoint == 'admin.users', 'users') }}
         {% else %}
           {{ nav_link('upload.index', 'Upload', endpoint.startswith('upload.'), 'upload') }}
         {% endif %}
@@ -51,6 +52,29 @@
       </form>
 
       <div class="navbar-actions">
+        {# Setting (History, Bookmark, Log Out) lalu lonceng notifikasi. Laptop: di kanan kotak Search;
+           HP: di kiri tombol Login atau foto profil. #}
+        {% set settings_active = endpoint in ('me.settings', 'me.history', 'me.bookmarks') %}
+        <a class="nav-icon{{ ' is-active' if settings_active }}" href="{{ url_for('me.settings') }}" aria-label="Setting" title="Setting"
+           {% if settings_active %}aria-current="page"{% endif %}>{{ icon('gear') }}</a>
+        <div class="notif">
+          {% if g.user %}
+            {# Tanpa JavaScript link ini membuka halaman notifikasi; dengan JavaScript membuka panel kecil (main.js). #}
+            <a class="nav-icon" href="{{ url_for('me.notifications') }}" id="notif-toggle" title="Notifikasi"
+               aria-label="Notifikasi{{ ', ' ~ unread_notifications ~ ' belum dibaca' if unread_notifications }}"
+               aria-haspopup="true" aria-expanded="false" aria-controls="notif-panel">
+              {{ icon('bell') }}
+              {% if unread_notifications %}
+                <span class="notif-badge" aria-hidden="true">{{ '99+' if unread_notifications > 99 else unread_notifications }}</span>
+              {% endif %}
+            </a>
+            <div class="notif-panel" id="notif-panel" hidden></div>
+          {% else %}
+            {# Guest: lonceng langsung ke Login, lalu kembali ke halaman ini #}
+            <a class="nav-icon" href="{{ url_for('auth.login', next=request.full_path.rstrip('?')) }}"
+               aria-label="Notifikasi (Login dulu)" title="Notifikasi">{{ icon('bell') }}</a>
+          {% endif %}
+        </div>
         {% if g.user %}
           <a class="avatar{{ ' is-active' if endpoint == 'auth.profile' }}" href="{{ url_for('auth.profile') }}"
              aria-label="Profile @{{ g.user.username }}" title="@{{ g.user.username }}">{{ avatar_image(g.user) }}</a>

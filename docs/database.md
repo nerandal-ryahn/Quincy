@@ -31,6 +31,15 @@ erDiagram
     users ||--o{ reports : submits
     works ||--o{ reports : receives
     chapters ||--o{ reports : receives
+    users ||--o{ notifications : receives
+    works ||--o{ notifications : about
+    likes ||--o| notifications : creates
+    comments ||--o| notifications : creates
+    users ||--o{ bookmarks : saves
+    works ||--o{ bookmarks : saved
+    chapters ||--o{ bookmarks : saved
+    users ||--o{ reading_history : reads
+    chapters ||--o{ reading_history : read
 
     users {
         string id PK
@@ -105,6 +114,7 @@ erDiagram
 | `role` | teks | `READER`, `UPLOADER`, atau `ADMIN`, default `READER` |
 | `created_at` | waktu | UTC |
 | `avatar_url` | teks | boleh kosong (= ikon orang). Path foto profil PNG 256x256 di `uploads/avatars/`. Ditambahkan setelah MVP (kolom dibuat otomatis oleh `add_missing_columns()`) |
+| `last_active_at` | waktu | boleh kosong (= belum pernah). UTC, terakhir membuka halaman saat login, ditulis paling sering 5 menit sekali. Ditambahkan setelah MVP |
 
 ### `works`
 | Kolom | Tipe | Aturan |
@@ -184,6 +194,41 @@ Batasan unik: (`work_id`, `user_id`), jadi satu pengguna hanya punya satu Like p
 | `created_at` | waktu | UTC |
 
 Index: (`status`, `created_at`).
+
+### `notifications` (setelah MVP)
+| Kolom | Tipe | Aturan |
+|---|---|---|
+| `id` | teks (UUID) | primary key |
+| `recipient_id` | teks | foreign key ke `users.id` (pemilik karya), hapus berantai |
+| `actor_id` | teks | foreign key ke `users.id` (yang Like/Comment), hapus berantai |
+| `work_id` | teks | foreign key ke `works.id`, hapus berantai |
+| `like_id` | teks | foreign key ke `likes.id`, hapus berantai, boleh kosong. Terisi = notifikasi Like (Unlike ikut menghapusnya) |
+| `comment_id` | teks | foreign key ke `comments.id`, hapus berantai, boleh kosong. Terisi = notifikasi Comment (bab-nya dari `comments.chapter_id`) |
+| `is_read` | boolean | default false; jadi true saat panel lonceng atau halaman notifikasi dibuka |
+| `created_at` | waktu | UTC |
+
+Index: (`recipient_id`, `created_at`). Hapus berantainya dilakukan database (`ON DELETE CASCADE`), bukan relasi ORM.
+
+### `bookmarks` (setelah MVP)
+| Kolom | Tipe | Aturan |
+|---|---|---|
+| `id` | teks (UUID) | primary key |
+| `user_id` | teks | foreign key ke `users.id`, hapus berantai |
+| `work_id` | teks | foreign key ke `works.id`, hapus berantai |
+| `chapter_id` | teks | foreign key ke `chapters.id`, hapus berantai, boleh kosong. Kosong = Bookmark seluruh karya |
+| `created_at` | waktu | UTC |
+
+Index: (`user_id`, `created_at`). Tidak dobel dijaga aplikasi (tombol Bookmark bekerja bolak-balik), karena SQLite menganggap dua `NULL` berbeda pada aturan unik.
+
+### `reading_history` (setelah MVP)
+| Kolom | Tipe | Aturan |
+|---|---|---|
+| `id` | teks (UUID) | primary key |
+| `user_id` | teks | foreign key ke `users.id`, hapus berantai |
+| `chapter_id` | teks | foreign key ke `chapters.id`, hapus berantai; unik pada pasangan (`user_id`, `chapter_id`) |
+| `read_at` | waktu | UTC, diperbarui setiap bab dibuka lagi |
+
+Index: (`user_id`, `read_at`).
 
 ## File gambar di disk
 
