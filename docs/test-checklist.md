@@ -18,7 +18,7 @@ Akun untuk tes manual: buat 3 akun lewat Sign Up (contoh NIM dummy `111111111111
 
 ### Hak akses (use-case.md)
 - [x] Matriks 18 aksi × 5 peran (Guest, Reader, Uploader lain, pemilik, Admin): Guest diarahkan ke Login, yang tidak berhak dapat 403, data tidak berubah
-- [x] Admin tidak bisa Upload, Like, Comment, Report
+- [x] Admin tidak bisa Upload dan Report; Admin bisa Like dan Comment (keputusan pemilik setelah MVP)
 - [x] Hanya pemilik yang bisa Upload bab lanjutan ke komiknya; hanya pemilik dan Admin yang bisa Edit/Delete karya
 - [x] Delete comment: hanya penulisnya atau Admin (pemilik karya pun tidak bisa)
 - [x] Halaman laporan dan Tandai selesai hanya untuk Admin

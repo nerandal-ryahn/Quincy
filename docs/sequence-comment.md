@@ -1,7 +1,7 @@
 # Sequence Diagram — Comment dan Delete Comment (Increment 1 / MVP)
 
 > Diagram baru. Dibuat dari keputusan pemilik: Comment masuk MVP.
-> Comment menempel ke **karya** (komik atau ilustrasi), atau ke **satu bab komik** kalau ditulis di halaman baca bab (keputusan pemilik setelah MVP). Alurnya sama persis; bedanya hanya halaman dan tujuan simpan. Hanya Reader dan Uploader yang bisa Comment.
+> Comment menempel ke **karya** (komik atau ilustrasi), atau ke **satu bab komik** kalau ditulis di halaman baca bab (keputusan pemilik setelah MVP). Alurnya sama persis; bedanya hanya halaman dan tujuan simpan. Reader, Uploader, dan Admin bisa Comment (Admin ditambahkan setelah MVP).
 > `break` = hentikan alur permintaan saat kondisi gagal terpenuhi.
 
 ## 1. Comment pada karya
@@ -95,7 +95,7 @@ sequenceDiagram
 ## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
 1. (Sudah diputuskan pemilik) Comment bisa per karya atau per bab.
 2. Tidak ada balasan Comment, Like pada Comment, atau edit Comment.
-3. Admin tidak menulis Comment (hanya menghapus).
+3. Admin boleh menulis Comment seperti Reader, dan tetap boleh menghapus Comment siapa pun.
 4. Comment tidak bisa di-Report (Report hanya untuk karya).
 
 ---

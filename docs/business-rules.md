@@ -27,7 +27,7 @@ Lihat tabel lengkap di `use-case.md`. Ringkasnya:
 - **Guest**: baca, lihat karya, Search. Menu Upload tetap tampil untuk Guest (sama dengan user login); membukanya mengarahkan ke Login (keputusan pemilik).
 - **Reader**: Guest + Upload karya baru, Like, Comment, Report, Delete comment sendiri.
 - **Uploader**: Reader + Upload bab lanjutan, Edit dan Delete karya sendiri.
-- **Admin**: baca, Search, Edit dan Delete semua karya, Delete semua comment, tangani laporan. Admin tidak Upload, Like, atau Comment.
+- **Admin**: baca, Search, Like, Comment, Edit dan Delete semua karya, Delete semua comment, tangani laporan. Admin tidak Upload dan tidak Report (Admin yang menangani laporan). Like dan Comment untuk Admin ditambahkan atas keputusan pemilik setelah MVP.
 
 ## 3. Upload karya
 
@@ -81,7 +81,7 @@ Jika uploader sering ditolak karena 5 MB per gambar terlalu kecil, naikkan angka
 
 | Aturan | Sumber |
 |---|---|
-| Comment masuk MVP. Hanya Reader dan Uploader yang bisa Comment. | Pemilik |
+| Comment masuk MVP. Reader, Uploader, dan Admin bisa Comment di semua karya dan bab. Guest tidak. | Pemilik (Admin ditambahkan setelah MVP) |
 | Comment bisa untuk karya (di halaman komik, novel, atau ilustrasi) atau untuk satu bab komik/novel (di halaman baca bab). Keduanya terpisah: Comment bab hanya tampil di bab itu, tidak di halaman karya. | Pemilik (Comment per bab) |
 | Isi: teks biasa, 1-500 karakter, tanpa balasan, tanpa edit. | Tim (500 karakter mengikuti desain referensi) |
 | Daftar Comment (karya maupun bab): terbaru dulu, 20 per halaman. | Tim |
@@ -91,7 +91,7 @@ Jika uploader sering ditolak karena 5 MB per gambar terlalu kecil, naikkan angka
 
 | Aturan | Sumber |
 |---|---|
-| Like masuk MVP. Hanya Reader dan Uploader yang bisa Like. | Pemilik |
+| Like masuk MVP. Reader, Uploader, dan Admin bisa Like semua karya. Guest tidak. | Pemilik (Admin ditambahkan setelah MVP) |
 | Like untuk karya saja. Satu pengguna satu Like per karya, tekan lagi untuk Unlike. | Tim |
 | Jumlah Like tampil di halaman karya (juga untuk Guest). | Tim |
 

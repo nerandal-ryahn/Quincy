@@ -1,9 +1,8 @@
 {# Like dan Comment di halaman karya. Di-include oleh read/comic.html dan read/illustration.html. #}
 {# Butuh: work, liked, comments, comment_action, comment_text, comment_error, retry (dikirim render_work di read.py). #}
-{% set can_interact = g.user and g.user.role.name != 'ADMIN' %}
-
 <section class="work-section like-row" id="like">
-  {% if can_interact %}
+  {# Semua user yang login bisa Like, termasuk Admin #}
+  {% if g.user %}
     <form method="post" action="{{ url_for('interactions.toggle_like', work_id=work.id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       {# aria-pressed memberi tahu pembaca layar bahwa tombol ini sedang aktif atau tidak. #}

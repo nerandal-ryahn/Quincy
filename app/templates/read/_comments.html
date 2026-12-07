@@ -1,7 +1,8 @@
 {# Daftar dan formulir Comment. Dipakai halaman karya (_interactions.html) dan halaman baca bab (chapter.html). #}
 {# Butuh: comments, comment_action (URL kirim), page_url (URL halaman ini), comment_text, comment_error, retry. #}
 {% from "_users.html" import user_link %}
-{% set can_interact = g.user and g.user.role.name != 'ADMIN' %}
+{# Semua user yang login bisa Comment, termasuk Admin #}
+{% set can_interact = g.user %}
 
 <section class="work-section" id="comments">
   <h2>Comment ({{ comments.total }})</h2>

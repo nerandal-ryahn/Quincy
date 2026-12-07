@@ -13,12 +13,17 @@ MAX_COMMENT_LENGTH = 500  # business-rules.md bagian 5
 MAX_REPORT_LENGTH = 500  # business-rules.md bagian 9
 
 
-def require_reader(work, back_url=None):
-    """Like, Comment, dan Report hanya untuk Reader dan Uploader (Admin tidak, business-rules.md bagian 2)."""
+def require_login(work, back_url=None):
+    """Like dan Comment: semua user yang login, termasuk Admin (business-rules.md bagian 2). Guest ke Login."""
     if g.user is None:
         # abort(redirect) menghentikan route dan langsung mengirim redirect.
         # next = halaman asal (karya atau bab), bukan URL POST ini (URL POST tidak bisa dibuka lewat GET).
         abort(redirect(url_for("auth.login", next=back_url or work_url(work))))
+
+
+def require_reader(work, back_url=None):
+    """Report hanya untuk Reader dan Uploader. Admin tidak, karena Admin yang menangani laporan."""
+    require_login(work, back_url)
     if g.user.role == UserRole.ADMIN:
         abort(403)
 
@@ -47,7 +52,7 @@ def save_comment(comment):
 @bp.route("/works/<work_id>/like", methods=["POST"])
 def toggle_like(work_id):
     work = db.get_or_404(Work, work_id)
-    require_reader(work)
+    require_login(work)
 
     existing = Like.query.filter_by(work_id=work.id, user_id=g.user.id).first()
     try:
@@ -67,7 +72,7 @@ def toggle_like(work_id):
 @bp.route("/works/<work_id>/comments", methods=["POST"])
 def add_comment(work_id):
     work = db.get_or_404(Work, work_id)
-    require_reader(work)
+    require_login(work)
 
     content, error = read_comment_content()
     if error:
@@ -80,7 +85,7 @@ def add_comment(work_id):
 @bp.route(CHAPTER_URL + "/comments", methods=["POST"])
 def add_chapter_comment(kind, work_id, chapter_number):
     chapter = get_chapter_or_404(kind, work_id, chapter_number)
-    require_reader(chapter.work, back_url=chapter_url(chapter))
+    require_login(chapter.work, back_url=chapter_url(chapter))
 
     content, error = read_comment_content()
     if error:

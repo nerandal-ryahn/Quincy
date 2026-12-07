@@ -40,8 +40,8 @@ flowchart LR
     end
 
     Guest --- UC1 & UC2 & UC22 & UC3 & UC14 & UC4 & UC5 & UC19
-    Reader & Admin --- UC1 & UC2 & UC22 & UC3 & UC14 & UC6 & UC18 & UC19 & UC20 & UC21
-    Reader --- UC7 & UC23 & UC8 & UC15 & UC16 & UC17 & UC9
+    Reader & Admin --- UC1 & UC2 & UC22 & UC3 & UC14 & UC6 & UC18 & UC19 & UC20 & UC21 & UC15 & UC16
+    Reader --- UC7 & UC23 & UC8 & UC17 & UC9
     Uploader --- UC10 & UC11 & UC12
     Admin --- UC11 & UC12 & UC17 & UC13
 
@@ -73,8 +73,8 @@ flowchart LR
 | Upload novel baru (dengan sampul) | - | Ya | Ya | - |
 | Upload ilustrasi | - | Ya | Ya | - |
 | Upload bab lanjutan | - | - | Ya (komik/novel sendiri) | - |
-| Like karya | - | Ya | Ya | - |
-| Comment pada karya atau bab | - | Ya | Ya | - |
+| Like karya | - | Ya | Ya | Ya |
+| Comment pada karya atau bab | - | Ya | Ya | Ya |
 | Delete comment | - | Ya (comment sendiri) | Ya (comment sendiri) | Ya (semua comment) |
 | Report karya atau bab | - | Ya | Ya | - |
 | Edit karya | - | - | Ya (karya sendiri) | Ya (semua karya) |
@@ -103,7 +103,7 @@ Catatan tabel: "-" pada Sign Up/Login berarti aktor itu sudah login. Akun Admin 
 - **Guest**: pengunjung tanpa akun, tidak disimpan di database. Hanya boleh membaca, melihat karya, dan Search. Tidak boleh Upload, Like, atau Comment. Email yang bukan email kampus mahasiswa tidak bisa membuat akun, jadi hanya bisa menjadi Guest.
 - **Reader**: pengguna yang sudah login memakai email kampus mahasiswa (`<NIM 12 digit>@mhs.uin-antasari.ac.id`). Boleh membaca, Upload, Like, Comment, dan Report.
 - **Uploader**: Reader yang sudah Upload karya. Mendapat fitur tambahan: Upload bab lanjutan, Edit, dan Delete karya miliknya.
-- **Admin**: boleh Delete dan Edit semua karya, Delete semua comment, dan menangani laporan.
+- **Admin**: boleh Delete dan Edit semua karya, Like dan Comment di semua karya, Delete semua comment, dan menangani laporan.
 - Dua jenis karya: **Komik** (1-20 gambar per bab, plus sampul yang dikirim uploader terpisah) dan **Ilustrasi** (tepat 1 gambar, thumbnail = preview gambar itu sendiri). Urutan gambar diatur uploader.
 - Semua use case di sisi hijau memerlukan login.
 - Tidak boleh ada role selain empat di atas kecuali diminta pemilik proyek.
@@ -111,7 +111,7 @@ Catatan tabel: "-" pada Sign Up/Login berarti aktor itu sudah login. Akun Admin 
 
 ## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
 1. Reader otomatis menjadi Uploader saat Upload pertamanya berhasil. Peran disimpan di `User.role` dan tidak kembali ke Reader walau semua karyanya dihapus.
-2. Admin tidak Upload, Like, atau Comment (hanya moderasi). Akun Admin dibuat manual oleh pemilik proyek, bukan lewat Sign Up.
+2. Admin tidak Upload dan tidak Report. Admin boleh Like dan Comment (keputusan pemilik setelah MVP). Akun Admin dibuat manual oleh pemilik proyek, bukan lewat Sign Up.
 3. Report hanya bisa dibuat Reader dan Uploader. Admin menangani laporan: melihat daftar laporan, membuka karya yang dilaporkan, lalu Delete karya atau menandai laporan selesai. Report hanya untuk karya, bukan untuk comment.
 4. Comment, Like, dan Search masuk MVP (keputusan pemilik). Detailnya (Like menempel ke **karya**, Comment ke karya atau ke satu bab (keputusan pemilik setelah MVP), Comment tanpa balasan) diputuskan tim, lihat `business-rules.md`.
 5. Log Out ditambahkan karena fitur login pasti memerlukan logout.

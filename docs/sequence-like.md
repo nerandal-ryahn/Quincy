@@ -1,7 +1,7 @@
 # Sequence Diagram — Like Karya (Increment 1 / MVP)
 
 > Diagram baru. Dibuat dari keputusan pemilik: Like masuk MVP.
-> Like berlaku untuk **karya** (komik atau ilustrasi). Hanya Reader dan Uploader yang bisa Like.
+> Like berlaku untuk **karya** (komik atau ilustrasi). Reader, Uploader, dan Admin bisa Like (Admin ditambahkan setelah MVP).
 > `break` = hentikan alur permintaan saat kondisi gagal terpenuhi.
 
 ```mermaid
@@ -46,7 +46,7 @@ sequenceDiagram
 - Guest hanya melihat jumlah Like, tidak melihat tombol Like.
 - Aksi ringan: tidak ada banner `Success!`. Tampilan tombol dan jumlah cukup diperbarui. Kegagalan memakai `Failed!`.
 - Database menjamin satu Like per pasangan pengguna dan karya (batasan unik), jadi tekan ganda tidak membuat Like ganda.
-- Admin tidak bisa Like (lihat ASUMSI di `use-case.md`).
+- Admin juga bisa Like (keputusan pemilik setelah MVP).
 
 ## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
 1. Like hanya untuk karya, tidak untuk Comment.
