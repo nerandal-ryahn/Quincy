@@ -7,19 +7,42 @@ from flask import abort, current_app, g, redirect, request, session, url_for
 
 from app.models import User, db
 
-USERNAME_PATTERN = r"[A-Za-z0-9_]{3,30}"
+# Username: huruf A-Z/a-z, angka, dan spasi, 3-300 karakter (business-rules.md bagian 1).
+USERNAME_PATTERN = r"[A-Za-z0-9 ]{3,300}"
+USERNAME_RULE = "Username harus 3-300 karakter dan hanya berisi huruf (A-Z), angka, atau spasi."
+
+
+def normalize_username(raw):
+    """Buang spasi di awal/akhir dan jadikan spasi ganda satu spasi: "  Budi   S " -> "Budi S"."""
+    # Hanya spasi biasa yang dirapikan; tab atau baris baru tetap ada supaya ditolak oleh pengecekan format.
+    return " ".join(part for part in (raw or "").split(" ") if part)
+
+
+def is_valid_username_format(username):
+    # fullmatch, bukan match: match masih meloloskan teks yang diakhiri baris baru.
+    return re.fullmatch(USERNAME_PATTERN, username) is not None
+
+
+def validate_username(username, current_user=None):
+    """Pesan error untuk username (sudah dinormalisasi), atau None kalau sah.
+
+    current_user: diisi saat ganti username, supaya username miliknya sendiri tidak dianggap "sudah dipakai"
+    (misalnya hanya mengganti huruf kecil jadi besar: "budi" -> "Budi").
+    """
+    if not is_valid_username_format(username):
+        return USERNAME_RULE
+    taken = User.query.filter_by(username=username).first()  # NOCASE: Budi = budi
+    if taken and taken is not current_user:
+        return "Username sudah dipakai."
+    return None
 
 
 def validate_account(username, email, password):
     """Cek isian akun baru. Kembalikan dict {nama_field: pesan error}; kosong berarti valid."""
     errors = {}
-    # fullmatch, bukan match: match masih meloloskan teks yang diakhiri baris baru.
-    if not re.fullmatch(USERNAME_PATTERN, username):
-        errors["username"] = (
-            "Username harus 3-30 karakter dan hanya berisi huruf, angka, atau garis bawah (_)."
-        )
-    elif User.query.filter_by(username=username).first():
-        errors["username"] = "Username sudah dipakai."
+    username_error = validate_username(username)
+    if username_error:
+        errors["username"] = username_error
 
     if not re.fullmatch(current_app.config["CAMPUS_EMAIL_PATTERN"], email):
         errors["email"] = "Gunakan email kampus berformat <NIM 12 digit>@mhs.uin-antasari.ac.id."

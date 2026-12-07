@@ -204,6 +204,8 @@ ls instance
 
 Harus muncul `quincy.db`.
 
+> **Sudah terlanjur menjalankan `seed-demo`?** Hapus datanya sebelum web dibuka untuk umum. Lihat bagian **"Hapus data demo"** di bawah.
+
 ---
 
 ## Langkah 7: Buat web app (di tab Web)
@@ -341,6 +343,28 @@ Lalu di tab **Web**, klik **Reload**.
 **Aturan:** jangan mengedit kode langsung di server. Selalu ubah di laptop, commit, push, lalu pull di server. Kalau tidak, kode di laptop dan server jadi berbeda.
 
 ---
+
+## Hapus data demo (sebelum publish)
+
+Perintah `seed-demo` membuat 3 akun demo (`nara_demo`, `rani_demo`, `budi_demo`), 2 komik, 1 ilustrasi, Like, Comment, dan 1 laporan, lengkap dengan gambarnya. Semua itu dihapus dengan satu perintah:
+
+```bash
+cd ~/web-komik
+git pull
+workon quincy-venv
+flask --app run unseed-demo
+```
+
+- Perintah ini bertanya `[y/N]`. Ketik `y` lalu **Enter** untuk melanjutkan. Tekan **Enter** saja (atau `n`) untuk membatalkan.
+- Yang **dihapus**: akun demo, karya demo, Comment, Like, dan laporan dari akun demo, beserta file gambarnya.
+- Yang **tidak disentuh**: akun Admin, akun asli, dan semua data milik akun asli.
+
+Setelah itu klik **Reload** di tab **Web**.
+
+**Catatan:**
+- Perintah ini tidak bisa dibatalkan. Kalau ragu, buat cadangan dulu (bagian **Cadangan data** di bawah).
+- Perintah `unseed-demo` harus sudah ada di kode server. Kalau `git pull` belum dijalankan, perintahnya tidak akan dikenali. Pastikan perubahannya sudah di-commit dan di-push dari laptop (lihat **Update setelah ada perubahan kode**).
+- Setelah dihapus, `seed-demo` bisa dijalankan lagi kalau dibutuhkan.
 
 ## Cadangan data (backup)
 

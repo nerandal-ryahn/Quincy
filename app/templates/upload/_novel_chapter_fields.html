@@ -1,0 +1,21 @@
+{# Judul + isi bab novel. Dipakai form novel baru, bab novel lanjutan, dan Edit bab novel. #}
+{# Saat Edit, `chapter` terisi; saat Upload tidak ada. Isi bab: ketik di kotak teks ATAU pilih file .txt. #}
+<label for="chapter_title">Judul bab</label>
+<input id="chapter_title" name="chapter_title" type="text" maxlength="100" required
+       value="{{ chapter.title if chapter else '' }}">
+<p class="field-error" data-error-for="chapter_title" hidden></p>
+
+<label for="content">Isi bab</label>
+<p class="hint">
+  Ketik atau tempel isi bab di sini. Setiap baris jadi satu paragraf (baris kosong dilewati).
+  Teks biasa, maksimal 100.000 karakter.
+</p>
+<textarea id="content" name="content" rows="16" maxlength="100000">{{ chapter.content if chapter else '' }}</textarea>
+
+<label for="content_file">Atau pilih file .txt</label>
+<p class="hint">
+  File teks berformat UTF-8, maksimal 1 MB. Pilih salah satu saja: kotak teks di atas atau file.
+  {% if chapter %}Untuk mengganti isi bab dengan file, kosongkan dulu kotak teks di atas.{% endif %}
+</p>
+<input id="content_file" name="content_file" type="file" accept=".txt,text/plain">
+<p class="field-error" data-error-for="content" hidden></p>

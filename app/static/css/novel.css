@@ -1,0 +1,497 @@
+/* Halaman baca novel: font pilihan Setting + tampilan teks dan popup Setting.
+   Dimuat hanya di halaman bab novel (block styles di read/novel_chapter.html). */
+
+/* Font baca novel (lisensi SIL OFL, file lisensinya di static/fonts/novel/). Hanya huruf Latin.
+   Browser baru mengunduh file font saat font itu dipilih di Setting. */
+@font-face {
+  font-family: "Gabriela";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/novel/gabriela-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Noto Serif";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/novel/noto-serif-100-900.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Spectral";
+  font-style: normal;
+  font-weight: 200;
+  font-display: swap;
+  src: url("../fonts/novel/spectral-200.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Spectral";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/novel/spectral-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Spectral";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/novel/spectral-700.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Noticia Text";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/novel/noticia-text-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Noticia Text";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/novel/noticia-text-700.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "PT Serif Caption";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/novel/pt-serif-caption-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Alegreya";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fonts/novel/alegreya-400-900.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Merriweather";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("../fonts/novel/merriweather-300-900.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Area baca novel ---------- */
+/* Variabel diisi static/js/novel.js dari Setting. Kalau kosong, pakai warna dan font web biasa. */
+.novel-reading {
+  margin: 0 -16px;
+  padding: 24px 16px 8px;
+  background: var(--novel-bg, var(--bg));
+  color: var(--novel-fg, var(--text));
+  /* Warna latar tema melebar sampai tepi layar, walau area ini ada di dalam kolom halaman */
+  box-shadow: 0 0 0 100vmax var(--novel-bg, var(--bg));
+  clip-path: inset(0 -100vmax);
+}
+
+.novel-text {
+  max-width: 720px; /* kolom baca yang nyaman; "Lebar penuh" di Setting menghapus batas ini */
+  margin: 0 auto;
+  font-family: var(--novel-font, inherit);
+  font-size: var(--novel-size, 18px);
+  font-weight: var(--novel-weight, 400);
+  line-height: var(--novel-line, 1.7);
+  text-align: var(--novel-align, left);
+  overflow-wrap: break-word;
+}
+
+.novel-text p {
+  margin: 0 0 var(--novel-gap, 16px);
+  text-indent: var(--novel-indent, 0);
+}
+
+.novel-full .novel-text {
+  max-width: none;
+}
+
+/* ---------- Popup Setting (novel_setting*.jpeg): panel bisa di-scroll, pratinjau di bawah ---------- */
+.settings-dialog {
+  display: none;
+  width: min(520px, 100%);
+  max-width: 100%;
+  height: min(100dvh, 920px);
+  max-height: 100dvh;
+  padding: 0;
+  overflow: hidden;
+}
+
+.settings-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.settings-body {
+  flex: 1;
+  min-height: 0; /* supaya bagian ini yang di-scroll, bukan seluruh popup */
+  padding: 4px 16px 16px;
+  overflow-y: auto;
+}
+
+.settings-group-title {
+  margin: 18px 0 8px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.settings-group {
+  padding: 4px 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.settings-body > .btn-block {
+  margin-top: 20px;
+}
+
+/* Satu baris setting: nama di kiri, tombol reset, lalu kontrol di kanan */
+.setting-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 0;
+}
+
+.setting-row + .setting-row,
+.setting-row + .setting-block,
+.setting-block + .setting-row {
+  border-top: 1px solid var(--border);
+}
+
+.setting-label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.setting-label .hint {
+  font-size: 0.85rem;
+}
+
+.setting-block {
+  padding: 12px 0;
+}
+
+.setting-reset {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.setting-reset:hover {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.settings-dialog select {
+  width: 170px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+}
+
+/* Tombol − nilai + */
+.stepper {
+  display: grid;
+  grid-template-columns: 44px 82px 44px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface-raised);
+}
+
+.stepper button {
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.stepper button:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.stepper output {
+  display: grid;
+  place-items: center;
+  border-right: 1px solid var(--border);
+  border-left: 1px solid var(--border);
+}
+
+/* Saklar on/off (checkbox asli tetap ada untuk keyboard dan pembaca layar, hanya tampilannya diganti) */
+.setting-switch {
+  cursor: pointer;
+}
+
+.setting-switch input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--surface-raised);
+  transition: background-color var(--ease);
+}
+
+.switch::after {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--muted);
+  content: "";
+  transition: transform var(--ease), background-color var(--ease);
+}
+
+.setting-switch input:checked + .switch {
+  background: var(--accent);
+}
+
+.setting-switch input:checked + .switch::after {
+  background: #fff;
+  transform: translateX(20px);
+}
+
+.setting-switch input:focus-visible + .switch {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Tema: kotak contoh warna "Aa" */
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 10px;
+  padding: 12px 0;
+}
+
+.theme-option,
+.align-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.theme-swatch {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 52px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-family: Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.theme-site { background: var(--bg); color: var(--text); font-family: inherit; font-size: 0.95rem; font-weight: 400; }
+.theme-paper { background: #f9f8f3; color: #1c1b17; }
+.theme-sepia { background: #f4ecd9; color: #3b2a14; }
+.theme-sage { background: #eaeee0; color: #1f2618; }
+.theme-night { background: #1b2330; color: #e6edf7; }
+.theme-graphite { background: #232323; color: #e8e6e3; }
+.theme-oled { background: #000; color: #e1e2dd; }
+
+.theme-option[aria-pressed="true"],
+.align-option[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.theme-option[aria-pressed="true"] .theme-swatch {
+  border-color: var(--accent);
+}
+
+/* Warna sendiri: kotak warna + kode hex */
+.color-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 12px 0 4px;
+}
+
+.color-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.color-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.color-input input {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.color-input input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-input input::-webkit-color-swatch { border: 1px solid var(--border); border-radius: 50%; }
+.color-input input::-moz-color-swatch { border: 1px solid var(--border); border-radius: 50%; }
+
+#contrast-note {
+  margin: 8px 0 12px;
+}
+
+/* Perataan: tiga tombol dengan gambar garis */
+.align-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 10px 0 8px;
+}
+
+.align-option {
+  padding: 12px 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.align-option[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.align-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 22px;
+}
+
+.align-lines i {
+  width: 100%;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.align-lines i:nth-child(2) { width: 70%; }
+.align-center { align-items: center; }
+.align-right { align-items: flex-end; }
+
+.theme-option:focus-visible .theme-swatch,
+.align-option:focus-visible,
+.setting-reset:focus-visible,
+.stepper button:focus-visible,
+.settings-dialog select:focus-visible,
+.settings-preview:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Pratinjau langsung di bawah panel */
+.settings-preview-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 16px 6px;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.settings-preview-head span:last-child {
+  color: var(--muted);
+}
+
+.settings-preview.novel-text {
+  max-width: none;
+  height: 34%;
+  min-height: 160px;
+  margin: 0 10px 10px;
+  padding: 12px 16px;
+  overflow-y: auto;
+  border: 2px solid var(--accent);
+  border-radius: 18px;
+  background: var(--novel-bg, var(--bg));
+  box-shadow: 0 0 18px var(--accent-glow);
+  color: var(--novel-fg, var(--text));
+}
+
+/* Laptop: popup di tengah layar dengan sudut membulat */
+@media (min-width: 640px) {
+  .settings-dialog {
+    height: min(90vh, 920px);
+    border-radius: 16px;
+  }
+}

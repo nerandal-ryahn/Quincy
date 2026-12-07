@@ -2,8 +2,8 @@ from flask import Blueprint, flash, g, redirect, render_template, request, sessi
 from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from app.accounts import is_safe_next, login_required, validate_account
-from app.models import Comic, Illustration, User, db
+from app.accounts import is_safe_next, login_required, normalize_username, validate_account, validate_username
+from app.models import Comic, Illustration, Novel, User, db
 from app.uploads import MAX_AVATAR_SIZE, delete_files, has_file, save_avatar, validate_image
 
 bp = Blueprint("auth", __name__)
@@ -16,7 +16,7 @@ def signup():
     if request.method == "GET":
         return render_template("auth/signup.html", errors={})
 
-    username = request.form.get("username", "").strip()
+    username = normalize_username(request.form.get("username", ""))
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
 
@@ -72,6 +72,29 @@ def profile():
     return render_template("auth/profile.html")
 
 
+@bp.route("/profile/username", methods=["POST"])
+@login_required
+def change_username():
+    username = normalize_username(request.form.get("username", ""))
+    error = validate_username(username, current_user=g.user)
+    if error:
+        # Halaman dirender ulang (bukan redirect) supaya username yang sudah diketik tidak hilang.
+        return render_template("auth/profile.html", new_username=username, username_error=error), 400
+
+    g.user.username = username
+    try:
+        db.session.commit()
+    except SQLAlchemyError:
+        # Termasuk dua orang mengambil username yang sama di detik yang sama (ditolak aturan unik).
+        db.session.rollback()
+        return render_template(
+            "auth/profile.html", new_username=username, retry_username=True,
+            username_error="Username gagal disimpan karena ada gangguan di server. Coba lagi.",
+        ), 500
+    flash("Username berhasil diganti.", "success")
+    return redirect(url_for("auth.profile"))
+
+
 @bp.route("/profile/avatar", methods=["POST"])
 @login_required
 def change_avatar():
@@ -113,10 +136,13 @@ def user_profile(username):
         return redirect(url_for("auth.profile"))  # Profile sendiri punya tombol ganti foto dan Log Out
     # shortcut: semua karya tampil tanpa halaman, tambah pagination kalau ada pengguna dengan puluhan karya.
     comics = Comic.query.filter_by(owner_id=user.id).order_by(Comic.published_at.desc()).all()
+    novels = Novel.query.filter_by(owner_id=user.id).order_by(Novel.published_at.desc()).all()
     illustrations = (
         Illustration.query.filter_by(owner_id=user.id).order_by(Illustration.published_at.desc()).all()
     )
-    return render_template("auth/user_profile.html", user=user, comics=comics, illustrations=illustrations)
+    return render_template(
+        "auth/user_profile.html", user=user, comics=comics, novels=novels, illustrations=illustrations
+    )
 
 
 @bp.route("/logout", methods=["POST"])

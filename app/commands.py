@@ -6,9 +6,9 @@ from PIL import Image, ImageDraw, ImageFont
 from werkzeug.datastructures import FileStorage
 from werkzeug.security import generate_password_hash
 
-from app.accounts import validate_account
+from app.accounts import normalize_username, validate_account
 from app.models import (
-    Chapter, Comic, ComicImage, Comment, Illustration, IllustrationImage, Like, Report, User, UserRole,
+    Chapter, Comic, ComicImage, Comment, Illustration, IllustrationImage, Like, Report, User, UserRole, Work,
     db, utc_now,
 )
 from app.uploads import delete_files, save_image
@@ -20,7 +20,7 @@ from app.uploads import delete_files, save_image
 @click.password_option(prompt="Password", confirmation_prompt="Ulangi password")
 def create_admin(username, email, password):
     """Buat akun Admin (Admin tidak bisa dibuat lewat Sign Up)."""
-    username = username.strip()
+    username = normalize_username(username)
     email = email.strip().lower()
 
     # Aturannya sama persis dengan Sign Up.
@@ -42,24 +42,24 @@ def create_admin(username, email, password):
 # ---------- Data contoh untuk demo ----------
 # NIM sengaja palsu (000000000001 dst), jangan diganti NIM asli.
 DEMO_USERS = {
-    "nara_demo": "000000000001",  # Uploader: punya komik dan ilustrasi
-    "rani_demo": "000000000002",  # Uploader
-    "budi_demo": "000000000003",  # Reader: belum pernah Upload
+    "nara demo": "000000000001",  # Uploader: punya komik dan ilustrasi
+    "rani demo": "000000000002",  # Uploader
+    "budi demo": "000000000003",  # Reader: belum pernah Upload
 }
 # (pemilik, judul, deskripsi, warna sampul, daftar judul bab)
 DEMO_COMICS = [
-    ("nara_demo", "Langit Senja", "Kisah dua sahabat yang menemukan dunia baru di balik kota mereka.",
+    ("nara demo", "Langit Senja", "Kisah dua sahabat yang menemukan dunia baru di balik kota mereka.",
      "#2f6f73", ["Awal Perjalanan", "Pertemuan Baru"]),
-    ("nara_demo", "Kota Hujan", "Hujan tidak pernah berhenti di kota kecil ini. Kenapa?",
+    ("nara demo", "Kota Hujan", "Hujan tidak pernah berhenti di kota kecil ini. Kenapa?",
      "#3b4f7a", ["Payung Merah"]),
-    ("rani_demo", "Ruang Mimpi", "Setiap malam, Dimas terbangun di ruangan yang sama.",
+    ("rani demo", "Ruang Mimpi", "Setiap malam, Dimas terbangun di ruangan yang sama.",
      "#6b3f6e", ["Pintu Pertama", "Lorong Biru"]),
 ]
 # (pemilik, judul, deskripsi, warna)
 DEMO_ILLUSTRATIONS = [
-    ("nara_demo", "Sudut Kota", "Sketsa sore hari di dekat kampus.", "#8a5a2b"),
-    ("rani_demo", "Taman Sunyi", "", "#2e6b45"),
-    ("rani_demo", "Cahaya Pagi", "Latihan pewarnaan digital.", "#9a7b2f"),
+    ("nara demo", "Sudut Kota", "Sketsa sore hari di dekat kampus.", "#8a5a2b"),
+    ("rani demo", "Taman Sunyi", "", "#2e6b45"),
+    ("rani demo", "Cahaya Pagi", "Latihan pewarnaan digital.", "#9a7b2f"),
 ]
 PAGES_PER_CHAPTER = 3
 
@@ -91,7 +91,7 @@ def seed_demo(password):
         password_hash = generate_password_hash(password)
         users = {}
         for username, nim in DEMO_USERS.items():
-            role = UserRole.READER if username == "budi_demo" else UserRole.UPLOADER
+            role = UserRole.READER if username == "budi demo" else UserRole.UPLOADER
             users[username] = User(username=username, campus_email=f"{nim}@mhs.uin-antasari.ac.id",
                                    password_hash=password_hash, role=role)
             db.session.add(users[username])
@@ -105,7 +105,7 @@ def seed_demo(password):
             comic = Comic(owner=users[owner], title=title, description=description, cover_url=cover_url,
                           published_at=utc_now() - timedelta(hours=hours_ago))
             for number, chapter_title in enumerate(chapter_titles, start=1):
-                chapter = Chapter(comic=comic, chapter_number=number, title=chapter_title,
+                chapter = Chapter(work=comic, chapter_number=number, title=chapter_title,
                                   published_at=utc_now() - timedelta(hours=hours_ago))
                 for position in range(1, PAGES_PER_CHAPTER + 1):
                     text = f"{title}\nBab {number} · halaman {position}/{PAGES_PER_CHAPTER}"
@@ -128,16 +128,16 @@ def seed_demo(password):
         db.session.add_all(works.values())
         db.session.flush()  # id user baru terisi saat flush; Like hanya punya kolom user_id
 
-        for username, title in [("budi_demo", "Langit Senja"), ("rani_demo", "Langit Senja"),
-                                ("budi_demo", "Sudut Kota"), ("nara_demo", "Ruang Mimpi")]:
+        for username, title in [("budi demo", "Langit Senja"), ("rani demo", "Langit Senja"),
+                                ("budi demo", "Sudut Kota"), ("nara demo", "Ruang Mimpi")]:
             db.session.add(Like(work=works[title], user_id=users[username].id))
         for username, title, content in [
-            ("budi_demo", "Langit Senja", "Cerita pembukanya menarik! Jadi penasaran dengan bab selanjutnya."),
-            ("rani_demo", "Langit Senja", "Suka banget sama suasana kotanya."),
-            ("budi_demo", "Taman Sunyi", "Warnanya adem, cocok jadi wallpaper."),
+            ("budi demo", "Langit Senja", "Cerita pembukanya menarik! Jadi penasaran dengan bab selanjutnya."),
+            ("rani demo", "Langit Senja", "Suka banget sama suasana kotanya."),
+            ("budi demo", "Taman Sunyi", "Warnanya adem, cocok jadi wallpaper."),
         ]:
             db.session.add(Comment(work=works[title], user=users[username], content=content))
-        db.session.add(Report(work=works["Kota Hujan"], reporter=users["budi_demo"],
+        db.session.add(Report(work=works["Kota Hujan"], reporter=users["budi demo"],
                               reason="Contoh laporan untuk mencoba halaman Laporan Admin."))
         db.session.commit()
     except Exception:
@@ -150,3 +150,41 @@ def seed_demo(password):
                f"{len(DEMO_ILLUSTRATIONS)} ilustrasi.")
     for username, nim in DEMO_USERS.items():
         click.echo(f"  {username}: {nim}@mhs.uin-antasari.ac.id")
+
+
+@click.command("unseed-demo")
+@click.confirmation_option(prompt="Hapus semua akun demo beserta karya, Comment, Like, dan laporan mereka? "
+                                  "Tidak bisa dibatalkan.")
+def unseed_demo():
+    """Hapus data dari seed-demo. Akun Admin dan akun asli tidak disentuh."""
+    # Diimpor di dalam fungsi supaya tidak ada import melingkar saat aplikasi dimuat.
+    from app.routes.edit import get_work_files
+
+    emails = [f"{nim}@mhs.uin-antasari.ac.id" for nim in DEMO_USERS.values()]
+    demo_users = User.query.filter(User.campus_email.in_(emails)).all()
+    if not demo_users:
+        click.echo("Tidak ada data demo untuk dihapus.")
+        return
+
+    demo_ids = [user.id for user in demo_users]
+    works = Work.query.filter(Work.owner_id.in_(demo_ids)).all()
+    # File dikumpulkan dulu, sebelum datanya hilang dari database.
+    files = [user.avatar_url for user in demo_users if user.avatar_url]
+    for work in works:
+        files.extend(get_work_files(work))
+
+    # Cascade di models.py menghapus bab, Comment, Like, dan Report yang menempel pada karya demo.
+    for work in works:
+        db.session.delete(work)
+    db.session.flush()
+    # Sisa Comment, Like, dan Report yang dibuat akun demo di karya milik orang lain.
+    Comment.query.filter(Comment.user_id.in_(demo_ids)).delete(synchronize_session=False)
+    Like.query.filter(Like.user_id.in_(demo_ids)).delete(synchronize_session=False)
+    Report.query.filter(Report.reporter_id.in_(demo_ids)).delete(synchronize_session=False)
+    for user in demo_users:
+        db.session.delete(user)
+    db.session.commit()
+
+    # Database dulu, baru file, sama seperti hapus karya biasa.
+    delete_files(files)
+    click.echo(f"Data demo dihapus: {len(demo_users)} akun, {len(works)} karya.")

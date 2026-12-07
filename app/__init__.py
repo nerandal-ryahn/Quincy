@@ -1,12 +1,12 @@
 import os
 
-from flask import Flask, render_template
+from flask import Flask, current_app, render_template
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from sqlalchemy import inspect, text
 
-from app.accounts import load_logged_in_user
-from app.commands import create_admin, seed_demo
-from app.models import db
+from app.accounts import is_valid_username_format, load_logged_in_user, normalize_username
+from app.commands import create_admin, seed_demo, unseed_demo
+from app.models import User, db
 from app.routes.admin import bp as admin_bp
 from app.routes.auth import bp as auth_bp
 from app.routes.edit import bp as edit_bp
@@ -53,6 +53,7 @@ def create_app(test_config=None):
     app.register_blueprint(admin_bp)
     app.cli.add_command(create_admin)
     app.cli.add_command(seed_demo)
+    app.cli.add_command(unseed_demo)
 
     @app.errorhandler(403)
     def forbidden(error):
@@ -77,6 +78,7 @@ def create_app(test_config=None):
     with app.app_context():
         db.create_all()
         add_missing_columns()
+        convert_old_usernames()
 
     return app
 
@@ -93,6 +95,9 @@ NEW_COLUMNS = [
     ("users", "avatar_url", [  # Foto profil (database.md, tabel users)
         "ALTER TABLE users ADD COLUMN avatar_url VARCHAR(255)",
     ]),
+    ("chapters", "content", [  # Isi bab novel (database.md, tabel chapters)
+        "ALTER TABLE chapters ADD COLUMN content TEXT",
+    ]),
 ]
 
 
@@ -107,3 +112,21 @@ def add_missing_columns():
             with db.engine.begin() as connection:
                 for statement in statements:
                     connection.execute(text(statement))
+
+
+def convert_old_usernames():
+    """Aturan username baru tidak membolehkan "_", jadi username lama "nara_demo" diganti jadi "nara demo".
+
+    Hanya mengubah username yang masih berisi "_", jadi aman dijalankan setiap aplikasi start.
+    Kalau hasilnya bentrok dengan username lain atau jadi tidak sah, username lama dibiarkan dan dicatat di log.
+    """
+    old_users = User.query.filter(User.username.contains("_", autoescape=True)).all()
+    for user in old_users:
+        new_name = normalize_username(user.username.replace("_", " "))
+        taken = User.query.filter(User.username == new_name, User.id != user.id).first()
+        if taken or not is_valid_username_format(new_name):
+            current_app.logger.warning("Username %r tidak bisa diganti otomatis jadi %r", user.username, new_name)
+            continue
+        user.username = new_name
+        db.session.flush()  # supaya pengecekan bentrok berikutnya melihat nama yang baru
+    db.session.commit()

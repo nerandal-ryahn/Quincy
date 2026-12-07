@@ -23,6 +23,21 @@
 
     <h1>{{ g.user.username }}</h1>
     <p class="muted">{{ g.user.campus_email }}</p>
+
+    {# Ubah username: <details> bisa dibuka-tutup tanpa JavaScript. Terbuka sendiri kalau isian sebelumnya ditolak. #}
+    <details class="profile-edit" {{ 'open' if username_error }}>
+      <summary class="btn btn-secondary btn-block">{{ icon('pencil') }}<span>Ubah username</span></summary>
+      <form class="form" method="post" action="{{ url_for('auth.change_username') }}" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Username baru</label>
+        <input id="username" name="username" type="text" maxlength="300" autocomplete="username"
+               value="{{ new_username if new_username is defined else g.user.username }}">
+        <p class="hint">3-300 karakter: huruf (A-Z), angka, dan spasi.</p>
+        {% if username_error %}<p class="field-error">{{ username_error }}</p>{% endif %}
+        <button type="submit" class="btn btn-primary btn-block">{{ 'Retry' if retry_username else 'Save' }}</button>
+      </form>
+    </details>
+
     <button type="button" class="btn btn-secondary btn-block" data-logout>{{ icon('logout') }}<span>Log Out</span></button>
   </section>
 

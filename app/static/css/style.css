@@ -709,6 +709,51 @@ body {
   }
 }
 
+/* Kartu novel di beranda: kartu biasa + 3 bab terbaru di bawahnya */
+.novel-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.novel-card-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.novel-card-chapters a {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 0.8rem;
+  transition: background-color var(--ease), box-shadow var(--ease);
+}
+
+.novel-card-chapters a:hover {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent-glow);
+}
+
+.novel-card-number {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Judul bab panjang dipotong dengan "..." supaya tinggi kartu tetap rapi */
+.novel-card-title {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Halaman Search (desain Search&Catalog) */
 .search-form {
   display: flex;
@@ -998,10 +1043,15 @@ body {
   align-items: center;
   justify-content: center;
   gap: 2px;
+  padding: 0;
+  border: 0; /* tombol Setting novel berupa <button>: buang kotak bawaan browser supaya sama dengan link */
   border-radius: 14px;
+  background: transparent;
   color: var(--text);
+  font-family: inherit;
   font-size: 0.75rem;
   white-space: nowrap;
+  cursor: pointer;
   transition: background-color var(--ease), box-shadow var(--ease);
 }
 
@@ -1333,10 +1383,39 @@ body {
   outline-offset: 2px;
 }
 
-/* Nama pengguna yang bisa diklik (Comment, halaman karya, laporan) */
+/* Nama pengguna yang bisa diklik (Comment, halaman karya, laporan).
+   anywhere: username boleh sampai 300 karakter, jadi harus bisa dipatah ke baris baru. */
 .user-link {
   color: var(--text);
   font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.comment-header strong {
+  min-width: 0;
+}
+
+/* Profile: tombol "Ubah username" membuka formulir di bawahnya */
+.profile-edit {
+  width: 100%;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.profile-edit summary {
+  list-style: none; /* sembunyikan segitiga bawaan <details> */
+}
+
+.profile-edit summary::-webkit-details-marker {
+  display: none;
+}
+
+.profile-edit .form {
+  margin-top: 4px;
+}
+
+.profile-edit .form p {
+  margin: 0; /* jangan ikut jarak besar teks .profile p */
 }
 
 .user-link:hover {

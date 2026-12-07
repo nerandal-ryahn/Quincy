@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import comic_card, chapter_card, illustration_card %}
+{% from "_cards.html" import comic_card, chapter_card, illustration_card, novel_card %}
 
 {# Banner beranda dengan animasi kucing memancing (gambar latar diatur di style.css, .hero) #}
 {% block hero %}
@@ -49,6 +49,21 @@
       </div>
     {% else %}
       <p class="muted">Belum ada ilustrasi.</p>
+    {% endif %}
+  </section>
+
+  {# Paling bawah sebelum footer: novel terbaru, tiap kartu dengan 3 bab terbarunya #}
+  <section class="home-section panel">
+    <div class="section-header">
+      <h2>Novel Terbaru</h2>
+      <a class="btn btn-primary btn-small" href="{{ url_for('main.search', type='novel') }}">Lihat semua</a>
+    </div>
+    {% if latest_novels %}
+      <div class="card-grid">
+        {% for novel in latest_novels %}{{ novel_card(novel, latest_chapters=True) }}{% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Belum ada novel.</p>
     {% endif %}
   </section>
 {% endblock %}

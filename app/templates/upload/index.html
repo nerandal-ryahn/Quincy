@@ -11,15 +11,23 @@
       <strong>Komik baru</strong>
       <span class="muted">Judul, sampul, dan bab pertama (1-20 gambar).</span>
     </a>
+    <a class="choice" href="{{ url_for('upload.novel') }}">
+      <strong>Novel baru</strong>
+      <span class="muted">Judul, sampul, dan bab pertama (ketik teks atau file .txt).</span>
+    </a>
     <a class="choice" href="{{ url_for('upload.illustration') }}">
       <strong>Ilustrasi</strong>
       <span class="muted">Tepat 1 gambar, maksimal 10 MB.</span>
     </a>
-    {# Bab lanjutan hanya untuk Uploader, karena butuh komik yang sudah ada. #}
+    {# Bab lanjutan hanya untuk Uploader, karena butuh komik/novel yang sudah ada. #}
     {% if g.user.role.name == 'UPLOADER' %}
       <a class="choice" href="{{ url_for('upload.chapter') }}">
-        <strong>Bab lanjutan</strong>
+        <strong>Bab komik lanjutan</strong>
         <span class="muted">Tambah bab baru ke komik milikmu (1-20 gambar).</span>
+      </a>
+      <a class="choice" href="{{ url_for('upload.novel_chapter') }}">
+        <strong>Bab novel lanjutan</strong>
+        <span class="muted">Tambah bab baru ke novel milikmu.</span>
       </a>
     {% endif %}
   </div>

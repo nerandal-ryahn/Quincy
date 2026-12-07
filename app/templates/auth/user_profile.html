@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_cards.html" import comic_card, illustration_card %}
+{% from "_cards.html" import comic_card, illustration_card, novel_card %}
 {% from "_users.html" import avatar_image %}
 
 {% block title %}{{ user.username }} · Quincy{% endblock %}
@@ -10,7 +10,7 @@
   <section class="profile">
     <div class="profile-avatar">{{ avatar_image(user) }}</div>
     <h1>{{ user.username }}</h1>
-    <p class="muted">{{ comics | length }} komik · {{ illustrations | length }} ilustrasi</p>
+    <p class="muted">{{ comics | length }} komik · {{ novels | length }} novel · {{ illustrations | length }} ilustrasi</p>
   </section>
 
   <section class="home-section panel">
@@ -23,6 +23,19 @@
       </div>
     {% else %}
       <p class="muted">Belum ada komik.</p>
+    {% endif %}
+  </section>
+
+  <section class="home-section panel">
+    <div class="section-header">
+      <h2>Novel</h2>
+    </div>
+    {% if novels %}
+      <div class="card-grid">
+        {% for novel in novels %}{{ novel_card(novel) }}{% endfor %}
+      </div>
+    {% else %}
+      <p class="muted">Belum ada novel.</p>
     {% endif %}
   </section>
 

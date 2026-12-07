@@ -16,6 +16,8 @@ MAX_CHAPTER_IMAGE_SIZE = 5 * MB
 MAX_ILLUSTRATION_SIZE = 10 * MB
 MAX_TOTAL_UPLOAD_SIZE = 40 * MB
 MAX_IMAGES_PER_CHAPTER = 20
+MAX_CHAPTER_TEXT_LENGTH = 100_000  # karakter per bab novel
+MAX_TEXT_FILE_SIZE = 1 * MB  # file .txt isi bab novel (100.000 karakter muat jauh di bawah 1 MB)
 
 
 def has_file(file):
@@ -55,6 +57,20 @@ def validate_image(file, max_size, label):
     if real_format not in ("PNG", "JPEG"):
         return f"{label}: format harus PNG, JPG, atau JPEG."
     return None
+
+
+def read_text_file(file):
+    """Baca file .txt isi bab novel. Hasil: (teks, pesan error atau None). File-nya tidak disimpan ke disk."""
+    if get_extension(file) != ".txt":
+        return "", "File isi bab harus berformat .txt."
+    if get_size(file) > MAX_TEXT_FILE_SIZE:
+        return "", f"File .txt maksimal {MAX_TEXT_FILE_SIZE // MB} MB."
+    try:
+        # utf-8-sig: tanda BOM yang biasa ditambahkan Notepad ikut dibuang.
+        text = file.stream.read().decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return "", "File .txt harus disimpan dengan encoding UTF-8."
+    return text.replace("\r\n", "\n").replace("\r", "\n").strip(), None
 
 
 def save_image(file, folder):

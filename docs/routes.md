@@ -8,11 +8,15 @@
 
 | Method | URL | Halaman | Akses | Diagram |
 |---|---|---|---|---|
-| GET | `/` | Beranda (Komik Baru, Bab Baru, Ilustrasi Terbaru) | G R U A | `sequence-read.md` |
-| GET | `/search` | Search dan katalog. Parameter: `q` (kata kunci), `type` (`all`, `comic`, `illustration`), `page` | G R U A | `sequence-search.md` |
+| GET | `/` | Beranda (Komik Baru, Bab Baru, Ilustrasi Terbaru, Novel Terbaru) | G R U A | `sequence-read.md` |
+| GET | `/search` | Search dan katalog. Parameter: `q` (kata kunci), `type` (`all`, `comic`, `novel`, `illustration`), `page` | G R U A | `sequence-search.md` |
 | GET | `/comics/<id>` | Detail komik (sampul, daftar bab, jumlah Like, Comment) | G R U A | `sequence-read.md` |
-| GET | `/comics/<id>/chapters/<chapter_number>` | Baca bab + Comment bab itu | G R U A | `sequence-read.md`, `sequence-comment.md` |
+| GET | `/comics/<id>/chapters/<chapter_number>` | Baca bab komik + Comment bab itu | G R U A | `sequence-read.md`, `sequence-comment.md` |
+| GET | `/novels/<id>` | Detail novel (sampul, daftar bab, jumlah Like, Comment) | G R U A | `business-rules.md` bagian 12 |
+| GET | `/novels/<id>/chapters/<chapter_number>` | Baca bab novel + Setting baca + Comment bab itu | G R U A | `business-rules.md` bagian 12 |
 | GET | `/illustrations/<id>` | Halaman ilustrasi (gambar, jumlah Like, Comment) | G R U A | `sequence-read.md` |
+
+URL bab komik dan novel memakai satu route yang sama (`read.read_chapter`); awalan `comics` atau `novels` harus cocok dengan jenis karyanya, kalau tidak 404.
 
 ## Akun
 
@@ -21,17 +25,20 @@
 | GET, POST | `/signup` | Formulir Sign Up | G | `sequence-auth.md` |
 | GET, POST | `/login` | Formulir Login (parameter `next` untuk tujuan setelah login) | G | `sequence-auth.md` |
 | POST | `/logout` | Log Out (dengan dialog konfirmasi di antarmuka) | R U A | `sequence-auth.md` |
-| GET | `/profile` | Profile sendiri: foto profil + pensil, username, email kampus, Log Out | R U A | `business-rules.md` bagian 11 |
+| GET | `/profile` | Profile sendiri: foto profil + pensil, username, email kampus, Ubah username, Log Out | R U A | `business-rules.md` bagian 11 |
+| POST | `/profile/username` | Ubah username (field `username`) | R U A | `business-rules.md` bagian 1 dan 11 |
 | POST | `/profile/avatar` | Ganti foto profil (field `avatar`, hasil crop dari browser) | R U A | `business-rules.md` bagian 11 |
-| GET | `/users/<username>` | Profile publik: foto, username, komik dan ilustrasi miliknya. Milik sendiri diarahkan ke `/profile` | G R U A | `business-rules.md` bagian 11 |
+| GET | `/users/<username>` | Profile publik: foto, username, komik, novel, dan ilustrasi miliknya. Milik sendiri diarahkan ke `/profile` | G R U A | `business-rules.md` bagian 11 |
 
 ## Upload
 
 | Method | URL | Halaman | Akses | Diagram |
 |---|---|---|---|---|
-| GET | `/upload` | Pilih jenis Upload (komik baru, bab lanjutan, ilustrasi) | R U | `activity-upload.md` |
+| GET | `/upload` | Pilih jenis Upload (komik baru, novel baru, ilustrasi, bab komik/novel lanjutan) | R U | `activity-upload.md` |
 | GET, POST | `/upload/comic` | Formulir komik baru (info, sampul, bab pertama, 1-20 gambar) | R U | `sequence-upload.md` |
-| GET, POST | `/upload/chapter` | Formulir bab lanjutan (pilih komik milik sendiri). Parameter opsional: `comic` untuk memilih komik | U | `sequence-upload.md` |
+| GET, POST | `/upload/chapter` | Formulir bab komik lanjutan (pilih komik milik sendiri). Parameter opsional: `comic` untuk memilih komik | U | `sequence-upload.md` |
+| GET, POST | `/upload/novel` | Formulir novel baru (info, sampul, bab pertama: ketik teks atau file `.txt`) | R U | `business-rules.md` bagian 3 |
+| GET, POST | `/upload/novel-chapter` | Formulir bab novel lanjutan (pilih novel milik sendiri). Parameter opsional: `novel` | U | `business-rules.md` bagian 3 |
 | GET, POST | `/upload/illustration` | Formulir ilustrasi (info, 1 gambar) | R U | `sequence-upload.md` |
 
 Guest yang membuka URL Upload diarahkan ke `/login?next=...`.
@@ -42,17 +49,17 @@ Guest yang membuka URL Upload diarahkan ke `/login?next=...`.
 |---|---|---|---|---|
 | POST | `/works/<id>/like` | Like atau Unlike (toggle) | R U | `sequence-like.md` |
 | POST | `/works/<id>/comments` | Tambah Comment untuk karya | R U | `sequence-comment.md` |
-| POST | `/comics/<id>/chapters/<chapter_number>/comments` | Tambah Comment untuk satu bab | R U | `sequence-comment.md` |
+| POST | `/comics/<id>/chapters/<chapter_number>/comments`, `/novels/<id>/chapters/<chapter_number>/comments` | Tambah Comment untuk satu bab komik/novel | R U | `sequence-comment.md` |
 | POST | `/comments/<comment_id>/delete` | Delete comment | penulis Comment, A | `sequence-comment.md` |
 | GET, POST | `/works/<id>/report` | Formulir dan kirim Report untuk karya | R U | `sequence-report.md` |
-| GET, POST | `/comics/<id>/chapters/<chapter_number>/report` | Formulir dan kirim Report untuk satu bab | R U | `sequence-report.md` |
+| GET, POST | `/comics/<id>/chapters/<chapter_number>/report`, `/novels/<id>/chapters/<chapter_number>/report` | Formulir dan kirim Report untuk satu bab komik/novel | R U | `sequence-report.md` |
 
 ## Kelola karya
 
 | Method | URL | Aksi | Akses | Diagram |
 |---|---|---|---|---|
 | GET, POST | `/works/<id>/edit` | Formulir dan simpan Edit karya (judul, deskripsi, sampul atau gambar ilustrasi) + daftar bab untuk diedit | pemilik karya (U), A | `sequence-edit.md` |
-| GET, POST | `/works/<id>/chapters/<n>/edit` | Edit satu bab komik: judul bab, ganti/susun ulang/tambah/hapus gambar (1-20). Keputusan pemilik: Edit komik dibagi 2 halaman | pemilik karya (U), A | `sequence-edit.md` |
+| GET, POST | `/works/<id>/chapters/<n>/edit` | Edit satu bab komik: judul bab, ganti/susun ulang/tambah/hapus gambar (1-20). Bab novel: judul dan isi (ketik atau `.txt`). Keputusan pemilik: Edit komik dibagi 2 halaman | pemilik karya (U), A | `sequence-edit.md` |
 | POST | `/works/<id>/delete` | Delete karya (dengan dialog konfirmasi di antarmuka) | pemilik karya (U), A | `sequence-delete.md` |
 
 ## Admin

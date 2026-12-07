@@ -11,8 +11,8 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <label for="username">Username</label>
-    <input id="username" name="username" type="text" value="{{ username }}"
-           placeholder="3-30 karakter: huruf, angka, atau _" autocomplete="username" required>
+    <input id="username" name="username" type="text" value="{{ username }}" maxlength="300"
+           placeholder="3-300 karakter: huruf, angka, dan spasi" autocomplete="username" required>
     {% if errors.username %}<p class="field-error">{{ errors.username }}</p>{% endif %}
 
     <label for="email">Email kampus</label>

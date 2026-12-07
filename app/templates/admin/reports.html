@@ -23,14 +23,13 @@
               {# Laporan bab: sebut babnya, supaya Admin tahu bagian mana yang dicek #}
               <span class="count">Bab {{ report.chapter.chapter_number }} · {{ report.chapter.title }}</span> ·
             {% endif %}
-            {{ 'Komik' if report.work.type == 'comic' else 'Ilustrasi' }} oleh {{ user_link(report.work.owner) }}
+            {{ {'comic': 'Komik', 'novel': 'Novel'}.get(report.work.type, 'Ilustrasi') }} oleh {{ user_link(report.work.owner) }}
             · dilaporkan {{ user_link(report.reporter, '@') }}
           </p>
           <p class="report-reason">{{ report.reason }}</p>
           <div class="work-actions">
             {% if report.chapter %}
-              <a class="btn btn-primary btn-small"
-                 href="{{ url_for('read.read_chapter', comic_id=report.work_id, chapter_number=report.chapter.chapter_number) }}">Lihat bab</a>
+              <a class="btn btn-primary btn-small" href="{{ chapter_url(report.chapter) }}">Lihat bab</a>
             {% endif %}
             <a class="btn {{ 'btn-secondary' if report.chapter else 'btn-primary' }} btn-small" href="{{ work_url(report.work) }}">Lihat karya</a>
             <form method="post" action="{{ url_for('admin.resolve_report', report_id=report.id) }}">

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Quincy{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {# block styles: CSS tambahan untuk halaman tertentu (contoh: baca novel) #}
+  {% block styles %}{% endblock %}
 </head>
 {# body_class: halaman tertentu (baca bab) bisa memberi class sendiri untuk tata letak khusus #}
 <body class="{% block body_class %}{% endblock %}">
@@ -44,7 +46,7 @@
       {# Kotak Search (laptop saja). Enter langsung membuka halaman Search. #}
       <form class="navbar-search" method="get" action="{{ url_for('main.search') }}" role="search">
         {{ icon('search') }}
-        <input type="search" name="q" maxlength="100" placeholder="Search" aria-label="Cari komik atau ilustrasi"
+        <input type="search" name="q" maxlength="100" placeholder="Search" aria-label="Cari komik, novel, atau ilustrasi"
                value="{{ request.args.get('q', '') if endpoint == 'main.search' }}">
       </form>
 

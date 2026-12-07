@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{# Baca bab novel (referensi: docs/design/novel_chapter_page.jpeg). Bar bawah sama dengan baca komik, plus Setting.
+   Setting baca (docs/design/novel_setting*.jpeg) diatur static/js/novel.js dan disimpan di browser. #}
+{% block title %}Bab {{ chapter.chapter_number }} · {{ work.title }} · Quincy{% endblock %}
+{% block body_class %}reader-page novel-page{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='css/novel.css') }}">{% endblock %}
+
+{% block header %}{% include "read/_reader_header.html" %}{% endblock %}
+
+{# Setiap baris jadi satu paragraf; baris kosong dilewati (jadi paragraf boleh dipisah baris kosong atau tidak). #}
+{% set paragraphs = chapter.content.split('\n') | map('trim') | select | list %}
+
+{% macro novel_paragraphs(items) %}
+  {# dir="auto": teks Arab/Ibrani/Persia otomatis dibaca dari kanan ke kiri #}
+  {% for paragraph in items %}<p dir="auto">{{ paragraph }}</p>{% endfor %}
+{% endmacro %}
+
+{% block content %}
+  {# Area baca: warna tema Setting mewarnai area ini selebar layar #}
+  <article class="novel-reading">
+    <div class="novel-text" id="novel-text">{{ novel_paragraphs(paragraphs) }}</div>
+  </article>
+  {# Dimuat di sini (bukan di akhir halaman) supaya setting tersimpan langsung dipakai sebelum teks sempat tampil. #}
+  <script src="{{ url_for('static', filename='js/novel.js') }}"></script>
+  <div id="chapter-end" class="chapter-end"></div>
+
+  {% set page_url = chapter_url(chapter) %}
+  {% include "read/_comments.html" %}
+
+  {% set show_settings = True %}
+  {% include "read/_reader_nav.html" %}
+
+  {# ---------- Popup Setting baca ---------- #}
+  {% macro reset_button(name, label) %}
+    <button type="button" class="setting-reset" data-reset="{{ name }}" aria-label="Kembalikan {{ label }} ke awal" title="Kembalikan ke awal">{{ icon('reset') }}</button>
+  {% endmacro %}
+  {% macro stepper(name, label) %}
+    <div class="stepper" role="group" aria-label="{{ label }}">
+      <button type="button" data-step="{{ name }}" data-direction="-1" aria-label="Kurangi {{ label }}">−</button>
+      <output id="value-{{ name }}" aria-live="polite"></output>
+      <button type="button" data-step="{{ name }}" data-direction="1" aria-label="Tambah {{ label }}">+</button>
+    </div>
+  {% endmacro %}
+  {% macro switch(name, label, hint) %}
+    <label class="setting-row setting-switch">
+      <span class="setting-label">{{ label }}<span class="hint">{{ hint }}</span></span>
+      <input type="checkbox" data-toggle="{{ name }}"><span class="switch" aria-hidden="true"></span>
+    </label>
+  {% endmacro %}
+
+  <dialog id="novel-settings" class="dialog settings-dialog" aria-labelledby="settings-title">
+    <div class="settings-head">
+      <h2 id="settings-title">Setting baca</h2>
+      <form method="dialog"><button type="submit" class="btn btn-secondary btn-small">Tutup</button></form>
+    </div>
+
+    <div class="settings-body">
+      <h3 class="settings-group-title">Tema</h3>
+      <div class="settings-group">
+        <div class="theme-grid">
+          {% for value, label in [('site', 'Situs'), ('paper', 'Kertas'), ('sepia', 'Sepia'), ('sage', 'Sage'),
+                                  ('night', 'Malam'), ('graphite', 'Grafit'), ('oled', 'OLED')] %}
+            <button type="button" class="theme-option" data-theme="{{ value }}" aria-pressed="false">
+              <span class="theme-swatch theme-{{ value }}">{{ 'Skin' if value == 'site' else 'Aa' }}</span>
+              <span>{{ label }}</span>
+            </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <h3 class="settings-group-title">Warna sendiri</h3>
+      <div class="settings-group">
+        <div class="color-grid">
+          <label class="color-field">Latar
+            <span class="color-input"><input type="color" data-color="bg"><code data-color-code="bg"></code></span>
+          </label>
+          <label class="color-field">Teks
+            <span class="color-input"><input type="color" data-color="fg"><code data-color-code="fg"></code></span>
+          </label>
+        </div>
+        <p class="hint" id="contrast-note" aria-live="polite"></p>
+      </div>
+
+      <h3 class="settings-group-title">Teks</h3>
+      <div class="settings-group">
+        <div class="setting-row">
+          <label class="setting-label" for="setting-font">Font</label>
+          {{ reset_button('font', 'font') }}
+          <select id="setting-font" data-select="font"></select>
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Ukuran</span>{{ reset_button('size', 'ukuran') }}{{ stepper('size', 'ukuran teks') }}
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Jarak baris</span>{{ reset_button('line', 'jarak baris') }}{{ stepper('line', 'jarak baris') }}
+        </div>
+        <div class="setting-row">
+          <span class="setting-label">Jarak paragraf</span>{{ reset_button('gap', 'jarak paragraf') }}{{ stepper('gap', 'jarak paragraf') }}
+        </div>
+      </div>
+
+      <h3 class="settings-group-title">Di halaman</h3>
+      <div class="settings-group">
+        {{ switch('indent', 'Indentasi baris pertama', 'Setiap paragraf dimulai sedikit ke kanan, seperti di buku.') }}
+        <div class="setting-block">
+          <span class="setting-label">Perataan</span>
+          <div class="align-grid">
+            {% for value, label in [('left', 'Kiri'), ('center', 'Tengah'), ('right', 'Kanan')] %}
+              <button type="button" class="align-option" data-align="{{ value }}" aria-pressed="false">
+                <span class="align-lines align-{{ value }}" aria-hidden="true"><i></i><i></i><i></i></span>{{ label }}
+              </button>
+            {% endfor %}
+          </div>
+          <p class="hint">Teks Arab, Ibrani, dan Persia otomatis dibaca dari kanan ke kiri.</p>
+        </div>
+        {{ switch('full', 'Lebar penuh', 'Teks memakai seluruh lebar layar, tanpa kolom kosong di kiri-kanan.') }}
+        <div class="setting-row">
+          <span class="setting-label">Ketebalan<span class="hint">Untuk font yang terlalu tipis atau pucat.</span></span>
+          {{ stepper('weight', 'ketebalan') }}
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-secondary btn-block" data-reset="all">Kembalikan semua ke awal</button>
+    </div>
+
+    <div class="settings-preview-head"><span>Pratinjau langsung</span><span>Scroll untuk melihat</span></div>
+    {# Contoh teks dari bab ini, langsung berubah mengikuti setting #}
+    <div class="settings-preview novel-text" tabindex="0" aria-label="Pratinjau teks">
+      {{ novel_paragraphs(paragraphs[:8]) }}
+    </div>
+  </dialog>
+{% endblock %}

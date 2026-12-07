@@ -11,7 +11,9 @@
 | Email dengan format lain tidak bisa membuat akun dan hanya bisa memakai web sebagai Guest (membaca dan Search). | Pemilik |
 | Pola validasi email: `^[0-9]{12}@mhs\.uin-antasari\.ac\.id$`, tidak membedakan huruf besar dan kecil, disimpan dalam huruf kecil. Pola ditaruh di satu tempat (konfigurasi) supaya mudah diubah. | Tim (angka 12 digit mengikuti contoh pemilik) |
 | Verifikasi hanya berupa cek format. Tidak ada email konfirmasi di MVP. | Pemilik (cek format), Tim (tanpa email konfirmasi) |
-| Username: 3-30 karakter, hanya huruf, angka, dan garis bawah, unik (tidak membedakan huruf besar dan kecil). | Tim |
+| Username: 3-300 karakter, hanya huruf A-Z/a-z, angka, dan spasi (titik, koma, pagar, garis bawah, dan simbol lain ditolak). Spasi di awal/akhir dibuang, spasi ganda jadi satu. Unik, tidak membedakan huruf besar dan kecil (karena dipakai di link Profile). | Pemilik (format, 300), Tim (minimal 3, rapikan spasi) |
+| Username diisi sendiri saat Sign Up dan bisa diubah kapan saja di halaman Profile (aturan format sama). | Pemilik |
+| Username lama yang berisi garis bawah otomatis diganti spasi saat aplikasi dijalankan (`nara_demo` jadi `nara demo`). Kalau hasilnya bentrok dengan username lain atau kurang dari 3 karakter, username lama dibiarkan sampai pemiliknya mengubah sendiri. | Pemilik (ganti spasi), Tim (kalau bentrok) |
 | Password: minimal 8 karakter, maksimal 128. Disimpan sebagai hash. | Tim |
 | Akun baru berperan Reader. Reader menjadi Uploader saat Upload pertamanya berhasil. | Pemilik |
 | Akun Admin dibuat manual oleh pemilik proyek (perintah atau skrip khusus), bukan lewat Sign Up. | Tim |
@@ -31,11 +33,12 @@ Lihat tabel lengkap di `use-case.md`. Ringkasnya:
 
 | Aturan | Nilai | Sumber |
 |---|---|---|
-| Jenis karya | Komik (punya bab) dan Ilustrasi | Pemilik |
+| Jenis karya | Komik (bab berisi gambar), Novel (bab berisi teks), dan Ilustrasi | Pemilik |
 | Format gambar (sampul, gambar bab, ilustrasi) | PNG, JPG, JPEG saja. Format lain (GIF, WEBP, SVG, PDF, ZIP) ditolak. | Pemilik |
 | Jumlah gambar per bab | 1-20 | Pemilik |
 | Jumlah gambar ilustrasi | tepat 1 | Pemilik |
-| Sampul komik | 1 gambar, dikirim uploader terpisah dari gambar bab, wajib saat membuat komik baru, tidak diminta untuk bab lanjutan | Pemilik (terpisah), Tim (wajib) |
+| Sampul komik dan novel | 1 gambar, dikirim uploader terpisah dari isi bab, wajib saat membuat komik/novel baru, tidak diminta untuk bab lanjutan | Pemilik (terpisah, novel wajib sampul), Tim (komik wajib) |
+| Isi bab novel | Diketik/ditempel di kotak teks ATAU dari file `.txt` (UTF-8, maks 1 MB), tidak boleh keduanya sekaligus. Teks biasa tanpa format, 1-100.000 karakter. Setiap baris jadi satu paragraf, baris kosong dilewati. File `.txt` hanya dibaca, tidak disimpan. | Pemilik (ketik atau .txt), Tim (angka batas) |
 | Thumbnail ilustrasi | preview gambar ilustrasinya sendiri, tidak ada upload terpisah | Pemilik |
 | Urutan gambar bab | diatur uploader | Pemilik |
 | **Ukuran maksimal gambar bab** | **5 MB per gambar** | Tim |
@@ -70,7 +73,7 @@ Jika uploader sering ditolak karena 5 MB per gambar terlalu kecil, naikkan angka
 |---|---|
 | Edit: pemilik karya (Uploader) untuk karyanya sendiri dan Admin untuk semua karya. | Pemilik |
 | Delete karya: pemilik karya untuk karyanya sendiri dan Admin untuk semua karya. | Pemilik (Admin), Tim (pemilik boleh Delete karyanya) |
-| Edit mencakup judul, deskripsi, sampul (komik), judul bab, serta mengganti, menyusun ulang, menambah, dan menghapus gambar dalam batas 1-20 per bab atau tepat 1 (ilustrasi). Edit tidak mengubah waktu publikasi dan pemilik. | Tim |
+| Edit mencakup judul, deskripsi, sampul (komik dan novel), judul bab, serta mengganti, menyusun ulang, menambah, dan menghapus gambar dalam batas 1-20 per bab atau tepat 1 (ilustrasi). Bab novel: judul dan isi (ketik ulang atau file `.txt`). Edit tidak mengubah waktu publikasi dan pemilik. | Tim |
 | Delete karya selalu meminta konfirmasi dan menghapus semua bab, gambar, sampul, Comment, Like, dan laporan terkait, termasuk file-nya. Tidak bisa dibatalkan. | Tim |
 | Menghapus satu bab saja belum ada. | Tim |
 
@@ -79,7 +82,7 @@ Jika uploader sering ditolak karena 5 MB per gambar terlalu kecil, naikkan angka
 | Aturan | Sumber |
 |---|---|
 | Comment masuk MVP. Hanya Reader dan Uploader yang bisa Comment. | Pemilik |
-| Comment bisa untuk karya (di halaman komik atau ilustrasi) atau untuk satu bab komik (di halaman baca bab). Keduanya terpisah: Comment bab hanya tampil di bab itu, tidak di halaman komik. | Pemilik (Comment per bab) |
+| Comment bisa untuk karya (di halaman komik, novel, atau ilustrasi) atau untuk satu bab komik/novel (di halaman baca bab). Keduanya terpisah: Comment bab hanya tampil di bab itu, tidak di halaman karya. | Pemilik (Comment per bab) |
 | Isi: teks biasa, 1-500 karakter, tanpa balasan, tanpa edit. | Tim (500 karakter mengikuti desain referensi) |
 | Daftar Comment (karya maupun bab): terbaru dulu, 20 per halaman. | Tim |
 | Delete comment: penulis untuk Comment sendiri, Admin untuk semua Comment. | Tim |
@@ -99,23 +102,24 @@ Jika uploader sering ditolak karena 5 MB per gambar terlalu kecil, naikkan angka
 | Search masuk MVP. Semua peran bisa Search. | Pemilik |
 | Cari berdasarkan judul karya saja, tidak membedakan huruf besar dan kecil, cocok jika judul memuat kata kunci. | Tim |
 | Kata kunci maksimal 100 karakter. Kata kunci kosong menampilkan katalog semua karya. | Tim |
-| Filter jenis: Semua, Komik, Ilustrasi. | Tim (mengikuti desain referensi) |
+| Filter jenis: Semua, Komik, Novel, Ilustrasi. | Tim (mengikuti desain referensi) |
 | Urutan: terbaru dulu. Ukuran halaman: 12 item. | Tim |
 
 ## 8. Beranda
 
 | Aturan | Sumber |
 |---|---|
-| Tiga bagian: Komik Baru, Bab Baru, Ilustrasi Terbaru, masing-masing terbaru dulu. | Pemilik (dari diagram partner) |
-| Jumlah item per bagian: 6. "Lihat semua" pada Komik dan Ilustrasi membuka Search dengan filter jenis yang sesuai. | Tim |
-| Kartu komik menampilkan sampul, kartu ilustrasi menampilkan preview gambarnya. | Pemilik |
+| Empat bagian: Komik Baru, Bab Baru, Ilustrasi Terbaru, lalu Novel Terbaru paling bawah sebelum footer, masing-masing terbaru dulu. | Pemilik (dari diagram partner; Novel Terbaru keputusan pemilik) |
+| "Bab Baru" khusus bab komik. Bab novel tampil di bawah kartu Novel Terbaru: 3 bab terbaru per novel (nomor dan judul bab), yang terbaru di atas, masing-masing bisa diklik. | Pemilik |
+| Jumlah item per bagian: 6. "Lihat semua" pada Komik, Ilustrasi, dan Novel membuka Search dengan filter jenis yang sesuai. | Tim |
+| Kartu komik dan novel menampilkan sampul, kartu ilustrasi menampilkan preview gambarnya. | Pemilik |
 
 ## 9. Report
 
 | Aturan | Sumber |
 |---|---|
 | Report diteruskan ke Admin. Semua pengguna yang login bisa Report (Reader dan Uploader). | Pemilik |
-| Report untuk karya (dari halaman karya) atau untuk satu bab komik (dari halaman baca bab). Bukan untuk Comment. Isi alasan: 1-500 karakter. | Tim (karya), Pemilik (per bab) |
+| Report untuk karya (dari halaman karya) atau untuk satu bab komik/novel (dari halaman baca bab). Bukan untuk Comment. Isi alasan: 1-500 karakter. | Tim (karya), Pemilik (per bab) |
 | Satu pengguna boleh melaporkan karya yang sama lebih dari sekali. | Tim |
 | Status laporan: `OPEN` lalu `RESOLVED`. Admin bisa Delete karya atau menandai laporan selesai. Halaman laporan menampilkan yang `OPEN`, terbaru dulu. | Tim |
 
@@ -132,13 +136,22 @@ Aturan teks yang tampil ke pengguna:
 | Aturan | Sumber |
 |---|---|
 | Pengguna yang login (Reader, Uploader, Admin) punya halaman Profile, dibuka dari bulatan profil di navbar. | Pemilik |
-| Isi Profile sendiri: foto profil (atau ikon orang kalau belum ada) dengan tombol pensil, username, email kampus, tombol Log Out. Tidak ada tombol Pengaturan. | Pemilik |
+| Isi Profile sendiri: foto profil (atau ikon orang kalau belum ada) dengan tombol pensil, username, email kampus, tombol "Ubah username", tombol Log Out. Tidak ada tombol Pengaturan. | Pemilik |
 | Foto profil: klik pensil, pilih gambar dari perangkat, lalu crop di popup dengan lingkaran putus-putus putih (geser dan zoom). Foto tampil bulat di navbar dan halaman Profile. | Pemilik |
 | Format foto profil PNG, JPG, JPEG, maks 2 MB (sama dengan sampul). Server menyimpannya ulang sebagai PNG 256x256 dengan nama acak; foto lama dihapus setelah foto baru tersimpan. | Tim |
 | Nama pengguna di Comment, halaman karya, dan halaman laporan Admin bisa diklik menuju Profile publik pengguna itu (`/users/<username>`). Bisa dibuka semua peran, termasuk Guest. | Pemilik |
-| Profile publik: foto profil, username, daftar komik dan ilustrasi miliknya. Tanpa email (berisi NIM) dan tanpa Log Out. Membuka Profile publik milik sendiri diarahkan ke `/profile`. | Pemilik (isi), Tim (tanpa email) |
+| Profile publik: foto profil, username, daftar komik, novel, dan ilustrasi miliknya. Tanpa email (berisi NIM) dan tanpa Log Out. Membuka Profile publik milik sendiri diarahkan ke `/profile`. | Pemilik (isi), Tim (tanpa email) |
 
-## 12. Di luar MVP (jangan dibuat)
+## 12. Baca novel dan Setting baca
+
+| Aturan | Sumber |
+|---|---|
+| Halaman bab novel memakai tata letak baca komik: header judul novel + nomor bab, bar bawah melayang (Sebelumnya, Bab, Comment, Report, Setting, Home, Selanjutnya), popup daftar bab, tombol panah ke akhir bab / ke atas. Tanpa tombol atas "Chapters list" dari desain. | Pemilik (`docs/design/novel_chapter_page.jpeg`) |
+| Tombol Setting (ikon gear) membuka panel dengan Pratinjau langsung di bawahnya. Isi: Tema (Situs, Kertas, Sepia, Sage, Malam, Grafit, OLED), Warna sendiri (latar dan teks + angka kontras), Font, Ukuran, Jarak baris, Jarak paragraf, Indentasi baris pertama, Perataan (kiri/tengah/kanan), Lebar penuh, Ketebalan. Bagian "Formatting" di desain dilewati karena isinya tidak terlihat. | Pemilik (`docs/design/novel_setting*.jpeg`) |
+| Font: Default (font web), Palatino Linotype, Gabriela, Noto Serif, Spectral, Noticia Text, Times New Roman, PT Serif Caption, Alegreya, Merriweather. Palatino dan Times New Roman memakai font bawaan perangkat (di HP Android diganti font serif lain); sisanya disimpan di server (lisensi SIL OFL). | Pemilik (5-10 font dari desain) |
+| Setting disimpan di browser masing-masing (berlaku juga untuk Guest, untuk semua novel). Ganti browser/perangkat = kembali ke setting awal. Setting awal: Tema Situs, Default, 18 px, jarak baris 1,7, jarak paragraf 16 px, tanpa indentasi, rata kiri. | Pemilik (simpan di browser), Tim (nilai awal) |
+
+## 13. Di luar MVP (jangan dibuat)
 Login dengan Google, Fav, halaman Pengaturan, balasan Comment, Like pada Comment, notifikasi, draft karya, hapus satu bab, verifikasi email lewat link, Report untuk Comment.
 
 ---

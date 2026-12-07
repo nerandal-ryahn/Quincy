@@ -1,0 +1,70 @@
+{# Bar bawah melayang + tombol scroll + popup daftar bab. Dipakai halaman baca bab komik dan novel.
+   Butuh: work, chapter, previous_chapter, next_chapter. show_settings=True menambah tombol Setting (novel). #}
+{% from "_icons.html" import icon %}
+
+{% macro chapter_link(target, direction, label, icon_name) %}
+  {% if target %}
+    <a class="reader-arrow reader-{{ direction }}" href="{{ chapter_url(target) }}"
+       aria-label="{{ label }}: Bab {{ target.chapter_number }}">
+      {% if direction == 'next' %}<span class="reader-arrow-text">{{ label }}</span>{{ icon(icon_name) }}
+      {% else %}{{ icon(icon_name) }}<span class="reader-arrow-text">{{ label }}</span>{% endif %}
+    </a>
+  {% else %}
+    {# Bab pertama/terakhir: tombol tetap ada tapi mati, supaya posisi tombol lain tidak bergeser #}
+    <span class="reader-arrow reader-{{ direction }} is-disabled" aria-hidden="true">
+      {% if direction == 'next' %}<span class="reader-arrow-text">{{ label }}</span>{{ icon(icon_name) }}
+      {% else %}{{ icon(icon_name) }}<span class="reader-arrow-text">{{ label }}</span>{% endif %}
+    </span>
+  {% endif %}
+{% endmacro %}
+
+<nav class="reader-bar" aria-label="Navigasi bab">
+  {{ chapter_link(previous_chapter, 'prev', 'Sebelumnya', 'chevron-left') }}
+  <div class="reader-items">
+    {# Tanpa JavaScript link ini membuka halaman komik/novel; dengan JavaScript membuka popup daftar bab #}
+    <a class="reader-item" href="{{ work_url(work) }}" data-open-dialog="chapter-list">
+      {{ icon('list') }}<span>Bab {{ chapter.chapter_number }}</span><span class="reader-caret">{{ icon('chevron-up') }}</span>
+    </a>
+    <a class="reader-item" href="#comments">{{ icon('comment') }}<span>Comment</span></a>
+    {# Report hanya untuk Reader/Uploader (Admin tidak); Guest diarahkan ke Login #}
+    {% if not (g.user and g.user.role.name == 'ADMIN') %}
+      <a class="reader-item" href="{{ url_for('interactions.report_chapter', kind=url_kind(work), work_id=work.id, chapter_number=chapter.chapter_number) }}">
+        {{ icon('flag') }}<span>Report</span>
+      </a>
+    {% endif %}
+    {% if show_settings %}
+      {# Setting baca novel (popup di novel_chapter.html). Tanpa JavaScript tombol ini tidak berguna, jadi disembunyikan dulu. #}
+      <button type="button" class="reader-item" data-open-dialog="novel-settings" hidden>
+        {{ icon('gear') }}<span>Setting</span>
+      </button>
+    {% endif %}
+    <a class="reader-item" href="{{ url_for('main.index') }}">{{ icon('home') }}<span>Home</span></a>
+  </div>
+  {{ chapter_link(next_chapter, 'next', 'Selanjutnya', 'chevron-right') }}
+</nav>
+
+{# Tombol bulat melayang: ke akhir bab; setelah lewat akhir bab berubah jadi ke atas #}
+<button type="button" class="reader-scroll" id="reader-scroll" aria-label="Ke akhir bab">
+  <span data-icon="down">{{ icon('chevrons-down') }}</span>
+  <span data-icon="up" hidden>{{ icon('chevrons-up') }}</span>
+</button>
+
+{# Popup daftar bab #}
+<dialog id="chapter-list" class="dialog chapter-dialog" aria-labelledby="chapter-list-title">
+  <h2 id="chapter-list-title">Daftar Bab</h2>
+  <ol class="chapter-dialog-list">
+    {% for item in work.chapters %}
+      <li>
+        <a class="chapter-link{{ ' is-current' if item.id == chapter.id }}" href="{{ chapter_url(item) }}"
+           {% if item.id == chapter.id %}aria-current="page"{% endif %}>
+          <span><strong>Bab {{ item.chapter_number }}</strong><span class="muted">{{ item.title }}</span></span>
+          <span aria-hidden="true">›</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ol>
+  <form method="dialog" class="dialog-actions">
+    <a class="btn btn-secondary" href="{{ work_url(work) }}">Halaman {{ 'komik' if work.type == 'comic' else 'novel' }}</a>
+    <button type="submit" class="btn btn-primary">Tutup</button>
+  </form>
+</dialog>

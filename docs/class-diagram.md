@@ -36,11 +36,11 @@ classDiagram
         title : String
         description : String
         published_at : DateTime
-    }
-
-    class Comic {
         cover_url : String
     }
+
+    class Comic
+    class Novel
     class Illustration
 
     class Chapter {
@@ -48,6 +48,7 @@ classDiagram
         chapter_number : Integer
         title : String
         published_at : DateTime
+        content : Text
     }
 
     class ComicImage {
@@ -81,8 +82,10 @@ classDiagram
 
     User "1" --> "0..*" Work : uploads
     Work <|-- Comic
+    Work <|-- Novel
     Work <|-- Illustration
     Comic "1" *-- "1..*" Chapter : has
+    Novel "1" *-- "1..*" Chapter : has
     Chapter "1" *-- "1..20" ComicImage : contains
     Illustration "1" *-- "1" IllustrationImage : has
     User "1" --> "0..*" Comment : writes
@@ -103,22 +106,24 @@ classDiagram
 |---|---|---|
 | Pengguna | `User` | namaPengguna ke `username`, emailKampus ke `campus_email`, passwordHash ke `password_hash`, tanggalDaftar ke `created_at` |
 | Karya | `Work` | judul ke `title`, deskripsi ke `description`, tanggalPublikasi ke `published_at` |
-| Komik | `Comic` | (baru) `cover_url` untuk sampul |
+| Komik | `Comic` | (baru) `cover_url` untuk sampul (disimpan di `Work`, dipakai bersama `Novel`) |
+| (baru) | `Novel` | keputusan pemilik setelah MVP: karya bab berisi teks, punya sampul |
 | Ilustrasi | `Illustration` | - |
-| Bab | `Chapter` | nomorBab ke `chapter_number`, judulBab ke `title`, tanggalPublikasi ke `published_at` |
+| Bab | `Chapter` | nomorBab ke `chapter_number`, judulBab ke `title`, tanggalPublikasi ke `published_at`, (baru) `content` isi bab novel |
 | GambarKomik | `ComicImage` | urlFile ke `file_url`, urutan ke `position` |
 | GambarIlustrasi | `IllustrationImage` | urlFile ke `file_url` |
 | (baru) | `UserRole`, `Report`, `ReportStatus` | dari keputusan pemilik: role, dan report konten |
 | (baru) | `Comment`, `Like` | dari keputusan pemilik: Comment dan Like masuk MVP |
 
 ## Aturan struktur data
-- `Work` adalah abstract. Yang dibuat nyata hanya `Comic` dan `Illustration`.
-- Satu `Comic` punya minimal 1 `Chapter`. Satu `Chapter` punya 1-20 `ComicImage`. Satu `Illustration` punya tepat 1 `IllustrationImage`.
-- **Sampul komik** (`Comic.cover_url`) adalah satu gambar yang dikirim uploader terpisah dari gambar bab. Sistem tidak menentukan sampul.
+- `Work` adalah abstract. Yang dibuat nyata hanya `Comic`, `Novel`, dan `Illustration`.
+- Satu `Comic` atau `Novel` punya minimal 1 `Chapter`. Bab komik punya 1-20 `ComicImage` (`content` kosong); bab novel berisi teks di `Chapter.content` (tanpa `ComicImage`). Satu `Illustration` punya tepat 1 `IllustrationImage`.
+- Di kode, `Chapter.work` menunjuk komik atau novel pemiliknya (`chapter.work_id`). Kolom database-nya tetap bernama `comic_id` (nama sebelum ada novel) supaya database yang sudah berjalan tidak perlu diubah.
+- **Sampul komik dan novel** (`cover_url`, disimpan di `Work` karena dipakai dua jenis karya) adalah satu gambar yang dikirim uploader terpisah dari isi bab. Sistem tidak menentukan sampul. Untuk ilustrasi selalu kosong.
 - **Ilustrasi tidak punya sampul terpisah.** Thumbnail ilustrasi adalah preview dari `IllustrationImage.file_url` itu sendiri, jadi tidak ada kolom thumbnail di `Illustration`.
 - `ComicImage.position` menentukan urutan baca dan diatur uploader.
-- `Chapter.published_at` dipakai bagian "Bab Baru" di beranda, `Work.published_at` dipakai "Komik Baru" dan "Ilustrasi Terbaru".
-- `Like` menempel ke `Work` (komik atau ilustrasi), bukan ke `Chapter`.
+- `Chapter.published_at` dipakai bagian "Bab Baru" (bab komik) di beranda, `Work.published_at` dipakai "Komik Baru", "Ilustrasi Terbaru", dan "Novel Terbaru".
+- `Like` menempel ke `Work` (komik, novel, atau ilustrasi), bukan ke `Chapter`.
 - `Comment` selalu menempel ke `Work`. Kalau Comment ditulis di halaman baca bab, ia juga menempel ke `Chapter` itu (`chapter` terisi); Comment untuk karya `chapter`-nya kosong.
 - Satu pengguna hanya boleh punya **satu** `Like` per `Work` (unik pada pasangan pengguna dan karya). Like bisa dibatalkan (Unlike) dengan menghapus barisnya.
 - `Comment.content` berupa teks biasa, 1-500 karakter, tanpa balasan.

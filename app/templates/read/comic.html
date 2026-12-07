@@ -3,15 +3,21 @@
 
 {% block title %}{{ work.title }} · Quincy{% endblock %}
 
+{# Halaman detail komik dan novel (keduanya punya sampul dan daftar bab). #}
 {% block content %}
   <section class="work-header">
     <img class="work-cover" src="{{ url_for('static', filename=work.cover_url) }}" alt="Sampul {{ work.title }}">
     <div class="work-info">
+      <p class="count">{{ 'Komik' if work.type == 'comic' else 'Novel' }}</p>
       <h1>{{ work.title }}</h1>
       <p class="muted">oleh {{ user_link(work.owner) }}</p>
-      {# Hanya pemilik komik yang bisa menambah bab (business-rules.md bagian 2). #}
+      {# Hanya pemilik karya yang bisa menambah bab (business-rules.md bagian 2). #}
       {% if g.user and g.user.id == work.owner_id %}
-        <a class="btn btn-secondary" href="{{ url_for('upload.chapter', comic=work.id) }}">Upload bab lanjutan</a>
+        {% if work.type == 'comic' %}
+          <a class="btn btn-secondary" href="{{ url_for('upload.chapter', comic=work.id) }}">Upload bab lanjutan</a>
+        {% else %}
+          <a class="btn btn-secondary" href="{{ url_for('upload.novel_chapter', novel=work.id) }}">Upload bab lanjutan</a>
+        {% endif %}
       {% endif %}
       {% include "read/_owner_actions.html" %}
     </div>
@@ -30,7 +36,7 @@
     <ol class="chapter-list">
       {% for chapter in work.chapters %}
         <li>
-          <a class="chapter-link" href="{{ url_for('read.read_chapter', comic_id=work.id, chapter_number=chapter.chapter_number) }}">
+          <a class="chapter-link" href="{{ chapter_url(chapter) }}">
             <span>
               <strong>Bab {{ chapter.chapter_number }}</strong>
               <span class="muted">{{ chapter.title }}</span>

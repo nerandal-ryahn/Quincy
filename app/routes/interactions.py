@@ -4,8 +4,8 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.accounts import login_required
-from app.models import Comic, Comment, Like, Report, UserRole, Work, db
-from app.routes.read import chapter_url, get_chapter_or_404, render_chapter, render_work, work_url
+from app.models import Comment, Like, Report, UserRole, Work, db
+from app.routes.read import CHAPTER_URL, chapter_url, get_chapter_or_404, render_chapter, render_work, work_url
 
 bp = Blueprint("interactions", __name__)
 
@@ -77,17 +77,16 @@ def add_comment(work_id):
     return redirect(work_url(work, _anchor="comments"))
 
 
-@bp.route("/comics/<comic_id>/chapters/<int:chapter_number>/comments", methods=["POST"])
-def add_chapter_comment(comic_id, chapter_number):
-    comic = db.get_or_404(Comic, comic_id)
-    chapter = get_chapter_or_404(comic, chapter_number)
-    require_reader(comic, back_url=chapter_url(chapter))
+@bp.route(CHAPTER_URL + "/comments", methods=["POST"])
+def add_chapter_comment(kind, work_id, chapter_number):
+    chapter = get_chapter_or_404(kind, work_id, chapter_number)
+    require_reader(chapter.work, back_url=chapter_url(chapter))
 
     content, error = read_comment_content()
     if error:
         return render_chapter(chapter, comment_text=content, comment_error=error), 400
-    # work_id tetap diisi komiknya, supaya Delete komik ikut menghapus Comment bab.
-    if not save_comment(Comment(work=comic, chapter=chapter, user_id=g.user.id, content=content)):
+    # work_id tetap diisi komik/novelnya, supaya Delete karya ikut menghapus Comment bab.
+    if not save_comment(Comment(work=chapter.work, chapter=chapter, user_id=g.user.id, content=content)):
         return render_chapter(chapter, comment_text=content, retry=True), 500
     return redirect(chapter_url(chapter, _anchor="comments"))
 
@@ -119,10 +118,10 @@ def report_work(work_id):
     return handle_report(db.get_or_404(Work, work_id))
 
 
-@bp.route("/comics/<comic_id>/chapters/<int:chapter_number>/report", methods=["GET", "POST"])
-def report_chapter(comic_id, chapter_number):
-    comic = db.get_or_404(Comic, comic_id)
-    return handle_report(comic, get_chapter_or_404(comic, chapter_number))
+@bp.route(CHAPTER_URL + "/report", methods=["GET", "POST"])
+def report_chapter(kind, work_id, chapter_number):
+    chapter = get_chapter_or_404(kind, work_id, chapter_number)
+    return handle_report(chapter.work, chapter)
 
 
 def handle_report(work, chapter=None):
@@ -139,7 +138,7 @@ def handle_report(work, chapter=None):
         return render_template("report.html", reason=reason, error=error, **page), 400
 
     try:
-        # work_id tetap diisi komiknya, supaya Delete komik ikut menghapus laporan bab. Status default OPEN.
+        # work_id tetap diisi komik/novelnya, supaya Delete karya ikut menghapus laporan bab. Status default OPEN.
         db.session.add(Report(work=work, chapter=chapter, reporter=g.user, reason=reason))
         db.session.commit()
     except SQLAlchemyError:

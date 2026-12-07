@@ -99,7 +99,7 @@ erDiagram
 | Kolom | Tipe | Aturan |
 |---|---|---|
 | `id` | teks (UUID) | primary key |
-| `username` | teks | unik (tanpa membedakan huruf besar dan kecil), 3-30 karakter |
+| `username` | teks | unik (tanpa membedakan huruf besar dan kecil), 3-300 karakter: huruf, angka, spasi |
 | `campus_email` | teks | unik, huruf kecil, harus cocok pola email kampus mahasiswa |
 | `password_hash` | teks | hash, tidak pernah password polos |
 | `role` | teks | `READER`, `UPLOADER`, atau `ADMIN`, default `READER` |
@@ -110,11 +110,11 @@ erDiagram
 | Kolom | Tipe | Aturan |
 |---|---|---|
 | `id` | teks (UUID) | primary key |
-| `type` | teks | `comic` atau `illustration` (penentu jenis karya) |
+| `type` | teks | `comic`, `novel`, atau `illustration` (penentu jenis karya) |
 | `owner_id` | teks | foreign key ke `users.id` |
 | `title` | teks | 1-100 karakter |
 | `description` | teks | 0-1000 karakter |
-| `cover_url` | teks | hanya untuk `comic`, wajib terisi. Kosong (NULL) untuk `illustration`. |
+| `cover_url` | teks | untuk `comic` dan `novel`, wajib terisi. Kosong (NULL) untuk `illustration`. |
 | `published_at` | waktu | UTC, tidak berubah saat Edit |
 
 Index: `published_at` (urutan beranda dan Search), `title` (Search), `owner_id`.
@@ -123,10 +123,11 @@ Index: `published_at` (urutan beranda dan Search), `title` (Search), `owner_id`.
 | Kolom | Tipe | Aturan |
 |---|---|---|
 | `id` | teks (UUID) | primary key |
-| `comic_id` | teks | foreign key ke `works.id` (hanya `type = comic`), hapus berantai |
+| `comic_id` | teks | foreign key ke `works.id` (`type = comic` atau `novel`), hapus berantai. Nama kolom lama; di kode dipanggil `Chapter.work_id` |
 | `chapter_number` | angka | otomatis, unik pada pasangan (`comic_id`, `chapter_number`) |
 | `title` | teks | 1-100 karakter |
-| `published_at` | waktu | UTC, dipakai bagian Bab Baru |
+| `published_at` | waktu | UTC, dipakai bagian Bab Baru (bab komik) |
+| `content` | teks panjang | isi bab novel, 1-100.000 karakter; kosong (NULL) untuk bab komik. Ditambahkan setelah MVP (dibuat otomatis oleh `add_missing_columns()`) |
 
 Index: `published_at`.
 

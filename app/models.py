@@ -41,7 +41,7 @@ class User(db.Model):
 
     id = db.Column(db.String(36), primary_key=True, default=new_id)
     # NOCASE: "Budi" dan "budi" dianggap username yang sama.
-    username = db.Column(db.String(30, collation="NOCASE"), unique=True, nullable=False)
+    username = db.Column(db.String(300, collation="NOCASE"), unique=True, nullable=False)
     campus_email = db.Column(db.String(255), unique=True, nullable=False)
     password_hash = db.Column(db.String(255), nullable=False)
     role = db.Column(db.Enum(UserRole), nullable=False, default=UserRole.READER)
@@ -63,8 +63,17 @@ class Work(db.Model):
     title = db.Column(db.String(100), nullable=False, index=True)
     description = db.Column(db.String(1000), nullable=False, default="")
     published_at = db.Column(db.DateTime, nullable=False, default=utc_now, index=True)
+    # Sampul komik dan novel. Ditaruh di induk karena dipakai dua jenis karya; untuk ilustrasi selalu NULL.
+    cover_url = db.Column(db.String(255))
 
     owner = db.relationship("User", back_populates="works")
+    # Hanya Comic dan Novel yang punya bab; untuk Illustration daftarnya selalu kosong.
+    chapters = db.relationship(
+        "Chapter",
+        back_populates="work",
+        cascade="all, delete-orphan",
+        order_by="Chapter.chapter_number",
+    )
     comments = db.relationship("Comment", back_populates="work", cascade="all, delete-orphan")
     likes = db.relationship("Like", back_populates="work", cascade="all, delete-orphan")
     reports = db.relationship("Report", back_populates="work", cascade="all, delete-orphan")
@@ -73,17 +82,11 @@ class Work(db.Model):
 
 
 class Comic(Work):
-    # Kolom ini ikut tersimpan di tabel `works`; untuk ilustrasi isinya NULL.
-    cover_url = db.Column(db.String(255))
-
-    chapters = db.relationship(
-        "Chapter",
-        back_populates="comic",
-        cascade="all, delete-orphan",
-        order_by="Chapter.chapter_number",
-    )
-
     __mapper_args__ = {"polymorphic_identity": "comic"}
+
+
+class Novel(Work):
+    __mapper_args__ = {"polymorphic_identity": "novel"}
 
 
 class Illustration(Work):
@@ -98,18 +101,24 @@ class Illustration(Work):
 
 
 class Chapter(db.Model):
+    """Bab komik (berisi gambar) atau bab novel (berisi teks di kolom content)."""
+
     __tablename__ = "chapters"
-    __table_args__ = (db.UniqueConstraint("comic_id", "chapter_number"),)
 
     id = db.Column(db.String(36), primary_key=True, default=new_id)
-    comic_id = db.Column(
-        db.String(36), db.ForeignKey("works.id", ondelete="CASCADE"), nullable=False
+    # Nama kolom di database tetap "comic_id" (nama lama sebelum ada novel), supaya database yang sudah
+    # berjalan tidak perlu diubah. Di kode dipanggil work_id karena bisa milik komik atau novel.
+    work_id = db.Column(
+        "comic_id", db.String(36), db.ForeignKey("works.id", ondelete="CASCADE"), nullable=False
     )
     chapter_number = db.Column(db.Integer, nullable=False)
     title = db.Column(db.String(100), nullable=False)
     published_at = db.Column(db.DateTime, nullable=False, default=utc_now, index=True)
+    content = db.Column(db.Text)  # isi bab novel; kosong untuk bab komik
 
-    comic = db.relationship("Comic", back_populates="chapters")
+    __table_args__ = (db.UniqueConstraint(work_id, chapter_number),)
+
+    work = db.relationship("Work", back_populates="chapters")
     images = db.relationship(
         "ComicImage",
         back_populates="chapter",

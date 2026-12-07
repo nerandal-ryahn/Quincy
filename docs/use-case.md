@@ -29,6 +29,9 @@ flowchart LR
         UC18(["Lihat Profile"])
         UC19(["Lihat Profile pengguna lain"])
         UC20(["Ganti foto profil"])
+        UC21(["Ubah username"])
+        UC22(["Baca novel"])
+        UC23(["Upload novel baru"])
         UC17(["Delete comment"])
         UC9(["Report karya atau bab"])
         UC11(["Edit karya"])
@@ -36,9 +39,9 @@ flowchart LR
         UC13(["Tangani laporan"])
     end
 
-    Guest --- UC1 & UC2 & UC3 & UC14 & UC4 & UC5 & UC19
-    Reader & Admin --- UC1 & UC2 & UC3 & UC14 & UC6 & UC18 & UC19 & UC20
-    Reader --- UC7 & UC8 & UC15 & UC16 & UC17 & UC9
+    Guest --- UC1 & UC2 & UC22 & UC3 & UC14 & UC4 & UC5 & UC19
+    Reader & Admin --- UC1 & UC2 & UC22 & UC3 & UC14 & UC6 & UC18 & UC19 & UC20 & UC21
+    Reader --- UC7 & UC23 & UC8 & UC15 & UC16 & UC17 & UC9
     Uploader --- UC10 & UC11 & UC12
     Admin --- UC11 & UC12 & UC17 & UC13
 
@@ -46,8 +49,8 @@ flowchart LR
     classDef read fill:#f4f8ff,stroke:#3b5b92,color:#1a2740
     classDef write fill:#e9f6ef,stroke:#1f7a4d,color:#1a2740
     class Guest,Reader,Uploader,Admin actor
-    class UC1,UC2,UC3,UC14,UC4,UC5,UC6,UC18,UC19 read
-    class UC7,UC8,UC10,UC15,UC16,UC17,UC9,UC11,UC12,UC13,UC20 write
+    class UC1,UC2,UC22,UC3,UC14,UC4,UC5,UC6,UC18,UC19 read
+    class UC7,UC23,UC8,UC10,UC15,UC16,UC17,UC9,UC11,UC12,UC13,UC20,UC21 write
 ```
 
 ## Peran dan hak akses
@@ -56,6 +59,7 @@ flowchart LR
 |---|:-:|:-:|:-:|:-:|
 | Lihat beranda | Ya | Ya | Ya | Ya |
 | Baca komik | Ya | Ya | Ya | Ya |
+| Baca novel (termasuk Setting baca) | Ya | Ya | Ya | Ya |
 | Lihat ilustrasi | Ya | Ya | Ya | Ya |
 | Search karya | Ya | Ya | Ya | Ya |
 | Sign Up | Ya (hanya email kampus) | - | - | - |
@@ -64,9 +68,11 @@ flowchart LR
 | Lihat Profile | - | Ya | Ya | Ya |
 | Lihat Profile pengguna lain (klik nama) | Ya | Ya | Ya | Ya |
 | Ganti foto profil | - | Ya | Ya | Ya |
+| Ubah username | - | Ya | Ya | Ya |
 | Upload komik baru (dengan sampul) | - | Ya | Ya | - |
+| Upload novel baru (dengan sampul) | - | Ya | Ya | - |
 | Upload ilustrasi | - | Ya | Ya | - |
-| Upload bab lanjutan | - | - | Ya (komik sendiri) | - |
+| Upload bab lanjutan | - | - | Ya (komik/novel sendiri) | - |
 | Like karya | - | Ya | Ya | - |
 | Comment pada karya atau bab | - | Ya | Ya | - |
 | Delete comment | - | Ya (comment sendiri) | Ya (comment sendiri) | Ya (semua comment) |
@@ -87,7 +93,8 @@ Catatan tabel: "-" pada Sign Up/Login berarti aktor itu sudah login. Akun Admin 
 | Upload komik baru, Upload ilustrasi, Upload bab lanjutan | `activity-upload.md`, `sequence-upload.md` |
 | Like karya | `sequence-like.md` |
 | Comment pada karya atau bab, Delete comment | `sequence-comment.md` |
-| Lihat Profile, Lihat Profile pengguna lain, Ganti foto profil | `business-rules.md` bagian 11 |
+| Lihat Profile, Lihat Profile pengguna lain, Ganti foto profil, Ubah username | `business-rules.md` bagian 1 dan 11 |
+| Baca novel, Upload novel baru (alurnya sama dengan komik, isi bab berupa teks) | `business-rules.md` bagian 3 dan 12 |
 | Edit karya | `sequence-edit.md` |
 | Delete karya | `sequence-delete.md` |
 | Report karya atau bab, Tangani laporan | `sequence-report.md` |

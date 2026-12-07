@@ -8,9 +8,9 @@ from flask import Blueprint, abort, flash, g, jsonify, redirect, render_template
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.accounts import login_required
-from app.models import Chapter, Comic, ComicImage, UserRole, Work, db
-from app.routes.read import work_url
-from app.routes.upload import cancel_upload, get_files, validate_work_info
+from app.models import Chapter, ComicImage, UserRole, Work, db
+from app.routes.read import chapter_url, work_url
+from app.routes.upload import cancel_upload, get_files, read_novel_chapter, validate_work_info
 from app.uploads import (
     MAX_CHAPTER_IMAGE_SIZE,
     MAX_COVER_SIZE,
@@ -40,17 +40,18 @@ def get_editable_work(work_id, model=Work):
 @login_required
 def edit_work(work_id):
     work = get_editable_work(work_id)
-    is_comic = work.type == "comic"
+    has_cover = work.type in ("comic", "novel")
     if request.method == "GET":
-        template = "edit/comic.html" if is_comic else "edit/illustration.html"
+        # Komik dan novel memakai form yang sama (info + sampul + daftar bab untuk diedit).
+        template = "edit/comic.html" if has_cover else "edit/illustration.html"
         return render_template(template, work=work, max_total=MAX_TOTAL_UPLOAD_SIZE)
 
     title = request.form.get("title", "").strip()
     description = request.form.get("description", "").strip()
-    # Komik bisa ganti sampul, ilustrasi bisa ganti gambarnya. Input kosong = file lama tetap dipakai.
+    # Komik/novel bisa ganti sampul, ilustrasi bisa ganti gambarnya. Input kosong = file lama tetap dipakai.
     field, max_size, label, folder = (
         ("cover", MAX_COVER_SIZE, "Sampul", "covers")
-        if is_comic
+        if has_cover
         else ("image", MAX_ILLUSTRATION_SIZE, "Gambar ilustrasi", "illustrations")
     )
     new_file = request.files.get(field)
@@ -69,7 +70,7 @@ def edit_work(work_id):
         if has_file(new_file):
             new_path = save_image(new_file, folder)
             saved_files.append(new_path)
-            if is_comic:
+            if has_cover:
                 old_file = work.cover_url
                 work.cover_url = new_path
             else:
@@ -92,11 +93,14 @@ def edit_work(work_id):
 @bp.route("/works/<work_id>/chapters/<int:chapter_number>/edit", methods=["GET", "POST"])
 @login_required
 def edit_chapter(work_id, chapter_number):
-    comic = get_editable_work(work_id, Comic)
-    chapter = Chapter.query.filter_by(comic_id=comic.id, chapter_number=chapter_number).first()
-    if chapter is None:
+    work = get_editable_work(work_id)
+    chapter = Chapter.query.filter_by(work_id=work.id, chapter_number=chapter_number).first()
+    if chapter is None:  # termasuk ilustrasi, yang memang tidak punya bab
         abort(404)
+    if work.type == "novel":
+        return edit_novel_chapter(work, chapter)
 
+    comic = work
     if request.method == "GET":
         existing_images = [
             {"id": image.id, "url": url_for("static", filename=image.file_url)} for image in chapter.images
@@ -147,7 +151,28 @@ def edit_chapter(work_id, chapter_number):
 
     delete_files(removed_files)  # setelah commit, sama seperti edit_work
     flash(f"Bab {chapter.chapter_number} berhasil diperbarui.", "success")
-    return jsonify(redirect=url_for("read.read_chapter", comic_id=comic.id, chapter_number=chapter.chapter_number))
+    return jsonify(redirect=chapter_url(chapter))
+
+
+def edit_novel_chapter(novel, chapter):
+    """Edit judul dan isi satu bab novel. Isi baru boleh diketik ulang atau dari file .txt."""
+    if request.method == "GET":
+        return render_template("edit/novel_chapter.html", novel=novel, chapter=chapter, max_total=MAX_TOTAL_UPLOAD_SIZE)
+
+    errors = {}
+    chapter_title, content = read_novel_chapter(errors)
+    if errors:
+        return jsonify(errors=errors), 400
+    try:
+        chapter.title = chapter_title
+        chapter.content = content
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return jsonify(message=SAVE_FAILED_MESSAGE), 500
+
+    flash(f"Bab {chapter.chapter_number} berhasil diperbarui.", "success")
+    return jsonify(redirect=chapter_url(chapter))
 
 
 @bp.route("/works/<work_id>/delete", methods=["POST"])
@@ -175,6 +200,8 @@ def delete_work(work_id):
 def get_work_files(work):
     if work.type == "comic":
         return [work.cover_url] + [image.file_url for chapter in work.chapters for image in chapter.images]
+    if work.type == "novel":
+        return [work.cover_url]  # isi bab novel ada di database, bukan file
     return [work.image.file_url]
 
 

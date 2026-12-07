@@ -1,4 +1,4 @@
-{# Kartu karya. Dipakai di beranda dan halaman Search. #}
+{# Kartu karya. Dipakai di beranda, halaman Search, dan Profile publik. #}
 {# alt="" karena judul sudah tertulis di bawah gambar; pembaca layar tidak perlu mendengarnya dua kali. #}
 
 {% macro comic_card(comic) %}
@@ -10,9 +10,9 @@
 {% endmacro %}
 
 {% macro chapter_card(chapter) %}
-  <a class="card" href="{{ url_for('read.read_chapter', comic_id=chapter.comic_id, chapter_number=chapter.chapter_number) }}">
-    <img class="card-image" src="{{ url_for('static', filename=chapter.comic.cover_url) }}" alt="" loading="lazy">
-    <span class="card-title">{{ chapter.comic.title }}</span>
+  <a class="card" href="{{ chapter_url(chapter) }}">
+    <img class="card-image" src="{{ url_for('static', filename=chapter.work.cover_url) }}" alt="" loading="lazy">
+    <span class="card-title">{{ chapter.work.title }}</span>
     <span class="card-meta">Bab {{ chapter.chapter_number }}</span>
   </a>
 {% endmacro %}
@@ -24,4 +24,36 @@
     <span class="card-title">{{ illustration.title }}</span>
     <span class="card-meta">Ilustrasi</span>
   </a>
+{% endmacro %}
+
+{# Kartu novel. latest_chapters=True (beranda): 3 bab terbaru tampil di bawah kartu, masing-masing bisa diklik.
+   Daftar bab ditaruh di luar link kartu, karena link tidak boleh berada di dalam link lain. #}
+{% macro novel_card(novel, latest_chapters=False) %}
+  <div class="novel-card">
+    <a class="card" href="{{ url_for('read.novel_detail', novel_id=novel.id) }}">
+      <img class="card-image" src="{{ url_for('static', filename=novel.cover_url) }}" alt="" loading="lazy">
+      <span class="card-title">{{ novel.title }}</span>
+      <span class="card-meta">Novel · {{ novel.chapters | length }} bab</span>
+    </a>
+    {% if latest_chapters %}
+      <ul class="novel-card-chapters" aria-label="Bab terbaru {{ novel.title }}">
+        {# chapters urut dari bab 1, jadi 3 terakhir dibalik supaya yang terbaru di atas #}
+        {% for chapter in novel.chapters[-3:] | reverse %}
+          <li>
+            <a href="{{ chapter_url(chapter) }}">
+              <span class="novel-card-number">Bab {{ chapter.chapter_number }}</span>
+              <span class="novel-card-title">{{ chapter.title }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{# Kartu yang sesuai jenis karyanya (Search dan daftar campuran). #}
+{% macro work_card(work) %}
+  {% if work.type == 'comic' %}{{ comic_card(work) }}
+  {% elif work.type == 'novel' %}{{ novel_card(work) }}
+  {% else %}{{ illustration_card(work) }}{% endif %}
 {% endmacro %}

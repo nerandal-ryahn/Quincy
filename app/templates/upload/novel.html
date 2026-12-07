@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Upload novel baru · Quincy{% endblock %}
+
+{% block content %}
+<section class="upload">
+  <h1>Upload novel baru</h1>
+  {% include "upload/_status.html" %}
+
+  <form id="upload-form" class="form" method="post" action="{{ url_for('upload.novel') }}"
+        enctype="multipart/form-data" data-max-total="{{ max_total }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="title">Judul novel</label>
+    <input id="title" name="title" type="text" maxlength="100" required>
+    <p class="field-error" data-error-for="title" hidden></p>
+
+    <label for="description">Deskripsi (boleh kosong)</label>
+    <textarea id="description" name="description" rows="4" maxlength="1000"></textarea>
+    <p class="field-error" data-error-for="description" hidden></p>
+
+    <label for="cover">Sampul</label>
+    <p class="hint">1 gambar PNG, JPG, atau JPEG, maksimal 2 MB.</p>
+    <input id="cover" name="cover" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" required>
+    <p class="field-error" data-error-for="cover" hidden></p>
+
+    <h2 class="form-section">Bab 1</h2>
+    {% include "upload/_novel_chapter_fields.html" %}
+
+    <button type="submit" id="submit-button" class="btn btn-primary btn-block">Upload</button>
+  </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+  <script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}
