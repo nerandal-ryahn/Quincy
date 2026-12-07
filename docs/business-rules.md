@@ -83,9 +83,11 @@ Jika uploader sering ditolak karena 5 MB per gambar terlalu kecil, naikkan angka
 |---|---|
 | Comment masuk MVP. Reader, Uploader, dan Admin bisa Comment di semua karya dan bab. Guest tidak. | Pemilik (Admin ditambahkan setelah MVP) |
 | Comment bisa untuk karya (di halaman komik, novel, atau ilustrasi) atau untuk satu bab komik/novel (di halaman baca bab). Keduanya terpisah: Comment bab hanya tampil di bab itu, tidak di halaman karya. | Pemilik (Comment per bab) |
-| Isi: teks biasa, 1-500 karakter, tanpa balasan, tanpa edit. | Tim (500 karakter mengikuti desain referensi) |
-| Daftar Comment (karya maupun bab): terbaru dulu, 20 per halaman. | Tim |
-| Delete comment: penulis untuk Comment sendiri, Admin untuk semua Comment. | Tim |
+| Isi: teks biasa, 1-500 karakter, tanpa edit. | Tim (500 karakter mengikuti desain referensi) |
+| Tampilan: foto profil bulat di kiri atas, di kanannya username (tanpa @) dan waktu, lalu isi Comment. | Pemilik |
+| Balasan (tombol "Balas", semua user login): satu tingkat. Membalas sebuah balasan tetap masuk ke daftar balasan komen utama yang sama. Balasan tampil di bawah komen utamanya, terlama di atas. Isi 1-500 karakter. | Pemilik (balasan), Tim (satu tingkat dipilih pemilik dari opsi) |
+| Daftar Comment (karya maupun bab): komen utama terbaru dulu, 20 per halaman (balasan ikut komen utamanya, tidak dihitung terpisah). | Tim |
+| Delete comment: penulis untuk Comment sendiri, Admin untuk semua Comment. Komen utama yang punya balasan diganti tulisan "Comment ini sudah dihapus" dan balasannya tetap tampil; tulisan itu ikut hilang setelah balasan terakhirnya dihapus. | Tim (hak hapus), Pemilik (balasan tetap) |
 
 ## 6. Like
 
@@ -155,7 +157,8 @@ Aturan teks yang tampil ke pengguna:
 
 | Aturan | Sumber |
 |---|---|
-| Pemilik karya mendapat notifikasi setiap ada Like atau Comment di karyanya (termasuk Comment di bab dan dari Admin). Like/Comment pemilik di karyanya sendiri tidak memunculkan notifikasi. | Pemilik (notifikasi), Tim (karya sendiri) |
+| Pemilik karya mendapat notifikasi setiap ada Like, Comment, atau balasan Comment di karyanya (termasuk di bab dan dari Admin). Like/Comment pemilik di karyanya sendiri tidak memunculkan notifikasi. | Pemilik (notifikasi), Tim (karya sendiri) |
+| Balasan juga memberi notifikasi ke penulis komen yang dibalas ("membalas Comment-mu"). Satu orang paling banyak satu notifikasi per balasan, dan tidak ada notifikasi untuk balasan ke komen sendiri. | Pemilik |
 | Isi notifikasi: foto + username pelaku, Like atau Comment, jenis dan judul karya, nomor bab (untuk Comment bab), isi Comment, waktu. Klik menuju tempat Like/Comment itu. | Pemilik |
 | Lonceng di navbar: laptop di kanan kotak Search; HP di kiri tombol Login (Guest) atau foto profil (login). Angka merah = jumlah belum dibaca, lebih dari 99 ditulis "99+". | Pemilik |
 | Klik lonceng membuka panel 10 notifikasi terbaru + link "Lihat semua" (halaman `/notifications`, 20 per halaman). Membuka panel atau halaman itu membuat semua notifikasi dianggap dibaca. Guest yang mengklik lonceng diarahkan ke Login. | Pemilik |
@@ -179,7 +182,7 @@ Aturan teks yang tampil ke pengguna:
 | "Terakhir aktif" = terakhir membuka halaman web saat login, dicatat paling sering 5 menit sekali supaya database tidak ditulis di setiap klik. Akun yang belum pernah aktif sejak fitur ini ada tertulis "Belum pernah". | Tim |
 
 ## 16. Di luar MVP (jangan dibuat)
-Login dengan Google, Fav, halaman Pengaturan akun, balasan Comment, Like pada Comment, draft karya, hapus satu bab, verifikasi email lewat link, Report untuk Comment.
+Login dengan Google, Fav, halaman Pengaturan akun, Like pada Comment, draft karya, hapus satu bab, verifikasi email lewat link, Report untuk Comment.
 
 ---
 

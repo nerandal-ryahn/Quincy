@@ -25,7 +25,7 @@ flowchart LR
         UC8(["Upload ilustrasi"])
         UC10(["Upload bab lanjutan"])
         UC15(["Like karya"])
-        UC16(["Comment pada karya atau bab"])
+        UC16(["Comment dan balas Comment pada karya atau bab"])
         UC18(["Lihat Profile"])
         UC19(["Lihat Profile pengguna lain"])
         UC20(["Ganti foto profil"])
@@ -78,7 +78,7 @@ flowchart LR
 | Upload ilustrasi | - | Ya | Ya | - |
 | Upload bab lanjutan | - | - | Ya (komik/novel sendiri) | - |
 | Like karya | - | Ya | Ya | Ya |
-| Comment pada karya atau bab | - | Ya | Ya | Ya |
+| Comment dan balas Comment pada karya atau bab | - | Ya | Ya | Ya |
 | Delete comment | - | Ya (comment sendiri) | Ya (comment sendiri) | Ya (semua comment) |
 | Report karya atau bab | - | Ya | Ya | - |
 | Edit karya | - | - | Ya (karya sendiri) | Ya (semua karya) |

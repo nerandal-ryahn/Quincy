@@ -4,10 +4,19 @@
 {% macro notification_item(n) %}
   {% set kind = {'comic': 'komik', 'novel': 'novel'}.get(n.work.type, 'ilustrasi') %}
   {% set chapter = n.comment.chapter if n.comment else None %}
+  {% if not n.comment %}
+    {% set action = 'memberi Like pada' %}
+  {% elif n.comment.parent_id and n.recipient_id != n.work.owner_id %}
+    {% set action = 'membalas Comment-mu di' %}  {# penerima = penulis komen yang dibalas #}
+  {% elif n.comment.parent_id %}
+    {% set action = 'membalas Comment di' %}
+  {% else %}
+    {% set action = 'menulis Comment di' %}
+  {% endif %}
   {% if n.comment and chapter %}
-    {% set target = chapter_url(chapter, _anchor='comments') %}
+    {% set target = chapter_url(chapter, _anchor='comment-' ~ n.comment.id) %}
   {% elif n.comment %}
-    {% set target = work_url(n.work, _anchor='comments') %}
+    {% set target = work_url(n.work, _anchor='comment-' ~ n.comment.id) %}
   {% else %}
     {% set target = work_url(n.work, _anchor='like') %}
   {% endif %}
@@ -17,7 +26,7 @@
       <span class="notif-text">
         <span>
           <strong>@{{ n.actor.username }}</strong>
-          {{ 'menulis Comment di' if n.comment else 'memberi Like pada' }} {{ kind }}
+          {{ action }} {{ kind }}
           <strong>"{{ n.work.title }}"</strong>{% if chapter %} · Bab {{ chapter.chapter_number }}{% endif %}
         </span>
         {% if n.comment %}<span class="notif-quote">"{{ n.comment.content | truncate(140) }}"</span>{% endif %}

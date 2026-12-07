@@ -96,6 +96,7 @@ sequenceDiagram
 1. (Sudah diputuskan pemilik) Comment bisa per karya atau per bab.
 2. Tidak ada balasan Comment, Like pada Comment, atau edit Comment.
 3. Admin boleh menulis Comment seperti Reader, dan tetap boleh menghapus Comment siapa pun.
+4. Balasan (setelah MVP) memakai alur yang sama lewat `POST /comments/<id>/reply`: balasan disimpan dengan `parent_id` = komen utama, lalu notifikasi dikirim ke pemilik karya dan penulis komen yang dibalas. Detail di `business-rules.md` bagian 5 dan 13.
 4. Comment tidak bisa di-Report (Report hanya untuk karya).
 
 ---

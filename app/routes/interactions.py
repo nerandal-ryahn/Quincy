@@ -37,20 +37,32 @@ def read_comment_content():
     return content, None
 
 
-def notify_owner(work, like=None, comment=None):
-    """Tambahkan notifikasi untuk pemilik karya (disimpan bersama Like/Comment-nya dalam satu commit).
+def notify(recipient_ids, work, like=None, comment=None):
+    """Tambahkan notifikasi (disimpan bersama Like/Comment-nya dalam satu commit).
 
-    Like/Comment pemilik di karyanya sendiri tidak memunculkan notifikasi.
+    Satu orang paling banyak satu notifikasi per aksi, dan tidak ada notifikasi untuk aksi sendiri.
     """
-    if work.owner_id != g.user.id:
-        db.session.add(Notification(recipient_id=work.owner_id, actor_id=g.user.id, work=work, like=like, comment=comment))
+    for recipient_id in set(recipient_ids) - {g.user.id}:
+        db.session.add(Notification(recipient_id=recipient_id, actor_id=g.user.id, work=work, like=like, comment=comment))
 
 
-def save_comment(comment):
-    """Simpan Comment beserta notifikasinya. Hasil: True kalau berhasil."""
+def notify_owner(work, like=None, comment=None):
+    notify([work.owner_id], work, like=like, comment=comment)
+
+
+def comment_page_url(comment, **params):
+    """Halaman tempat Comment ini tampil: halaman bab atau halaman karya."""
+    return chapter_url(comment.chapter, **params) if comment.chapter else work_url(comment.work, **params)
+
+
+def save_comment(comment, extra_recipients=()):
+    """Simpan Comment beserta notifikasinya. Hasil: True kalau berhasil.
+
+    extra_recipients: selain pemilik karya, misalnya penulis komen yang dibalas.
+    """
     try:
         db.session.add(comment)
-        notify_owner(comment.work, comment=comment)
+        notify([comment.work.owner_id, *extra_recipients], comment.work, comment=comment)
         db.session.commit()
         return True
     except SQLAlchemyError:
@@ -108,21 +120,51 @@ def add_chapter_comment(kind, work_id, chapter_number):
     return redirect(chapter_url(chapter, _anchor="comments"))
 
 
+@bp.route("/comments/<comment_id>/reply", methods=["POST"])
+def reply_comment(comment_id):
+    """Balas sebuah Comment. Balasan hanya satu tingkat: membalas balasan tetap masuk ke komen utamanya."""
+    target = db.get_or_404(Comment, comment_id)
+    if target.is_deleted:
+        abort(404)  # komen yang sudah dihapus tidak bisa dibalas
+    require_login(target.work, back_url=comment_page_url(target))
+
+    content, error = read_comment_content()
+    if error:
+        # Form balasan kecil, jadi cukup pesan Failed! lalu kembali ke komennya.
+        flash(f"Balasan gagal dikirim. {error}")
+        return redirect(comment_page_url(target, _anchor=f"comment-{target.id}"))
+    reply = Comment(work=target.work, chapter=target.chapter, parent=target.parent or target,
+                    user_id=g.user.id, content=content)
+    # Notifikasi: pemilik karya dan penulis komen yang dibalas.
+    if not save_comment(reply, extra_recipients=[target.user_id]):
+        return redirect(comment_page_url(target, _anchor=f"comment-{target.id}"))
+    return redirect(comment_page_url(reply, _anchor=f"comment-{reply.id}"))
+
+
 @bp.route("/comments/<comment_id>/delete", methods=["POST"])
 @login_required
 def delete_comment(comment_id):
     comment = db.get_or_404(Comment, comment_id)
+    if comment.is_deleted:
+        abort(404)
     # Penulis boleh menghapus Comment miliknya, Admin boleh semua.
     if comment.user_id != g.user.id and g.user.role != UserRole.ADMIN:
         abort(403)
 
-    # Kembali ke halaman asal Comment: halaman bab atau halaman karya. Dihitung sebelum Comment dihapus.
-    if comment.chapter:
-        back_url = chapter_url(comment.chapter, _anchor="comments")
-    else:
-        back_url = work_url(comment.work, _anchor="comments")
+    # Kembali ke halaman asal Comment. Dihitung sebelum Comment dihapus.
+    back_url = comment_page_url(comment, _anchor="comments")
     try:
-        db.session.delete(comment)
+        if comment.replies:
+            # Komen utama yang punya balasan: isinya dihapus, balasannya tetap tampil (keputusan pemilik).
+            comment.is_deleted = True
+            comment.content = ""
+            Notification.query.filter_by(comment_id=comment.id).delete()
+        else:
+            parent = comment.parent
+            db.session.delete(comment)
+            # Balasan terakhir dari komen utama yang sudah dihapus: tulisan "sudah dihapus"-nya ikut dibersihkan.
+            if parent is not None and parent.is_deleted and all(reply is comment for reply in parent.replies):
+                db.session.delete(parent)
         db.session.commit()
     except SQLAlchemyError:
         db.session.rollback()

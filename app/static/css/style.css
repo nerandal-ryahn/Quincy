@@ -1935,3 +1935,116 @@ body {
   background: var(--accent-soft);
   color: var(--accent);
 }
+
+/* ---------- Comment: foto profil di kiri atas, username di kanannya, balasan menjorok ---------- */
+.comment-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.comment-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--muted);
+}
+
+.comment-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.comment-avatar .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.comment-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Username lalu waktu, sejajar di sebelah kanan foto */
+.comment-body .comment-header {
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 4px 10px;
+}
+
+.comment-body .comment-header .muted {
+  font-size: 0.8rem;
+}
+
+.comment-deleted {
+  margin: 8px 0 0;
+  font-style: italic;
+  text-align: left;
+}
+
+.comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.comment-actions .delete-comment-form {
+  margin-top: 0;
+}
+
+.reply-box summary {
+  list-style: none; /* sembunyikan segitiga bawaan <details> */
+}
+
+.reply-box summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Form balasan terbuka: memakai satu baris penuh di bawah tombol */
+.reply-box[open] {
+  flex-basis: 100%;
+}
+
+.reply-form {
+  margin-top: 8px;
+}
+
+.reply-form textarea {
+  resize: vertical;
+}
+
+.reply-form .btn {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.reply-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 0 0 0 20px;
+  border-left: 2px solid var(--border);
+  list-style: none;
+}
+
+.reply-list .comment-avatar {
+  width: 32px;
+  height: 32px;
+}
+
+/* HP: balasan sedikit menjorok saja supaya teksnya tetap lebar */
+@media (min-width: 768px) {
+  .reply-list {
+    margin-left: 20px;
+  }
+}

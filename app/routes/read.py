@@ -118,7 +118,8 @@ def render_work(work, comment_text="", comment_error=None, retry=False):
         and Like.query.filter_by(work_id=work.id, user_id=g.user.id).first() is not None
     )
     # Hanya Comment untuk karya; Comment bab tampil di halaman babnya sendiri.
-    comments = paginate_comments(Comment.query.filter_by(work_id=work.id, chapter_id=None))
+    # Komen utama saja; balasannya ikut tampil di bawah masing-masing (comment.replies).
+    comments = paginate_comments(Comment.query.filter_by(work_id=work.id, chapter_id=None, parent_id=None))
     # Komik dan novel memakai halaman yang sama (sampul + daftar bab).
     template = "read/illustration.html" if work.type == "illustration" else "read/comic.html"
     return render_template(
@@ -148,7 +149,7 @@ def render_chapter(chapter, comment_text="", comment_error=None, retry=False):
         bookmarked=is_bookmarked(work, chapter),
         previous_chapter=previous_chapter,
         next_chapter=next_chapter,
-        comments=paginate_comments(Comment.query.filter_by(chapter_id=chapter.id)),
+        comments=paginate_comments(Comment.query.filter_by(chapter_id=chapter.id, parent_id=None)),
         comment_action=url_for(
             "interactions.add_chapter_comment", kind=url_kind(work), work_id=work.id,
             chapter_number=chapter.chapter_number,

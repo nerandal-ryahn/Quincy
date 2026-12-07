@@ -103,6 +103,13 @@ NEW_COLUMNS = [
     ("users", "last_active_at", [  # Terakhir aktif (database.md, tabel users)
         "ALTER TABLE users ADD COLUMN last_active_at DATETIME",
     ]),
+    ("comments", "parent_id", [  # Balasan Comment (database.md, tabel comments)
+        "ALTER TABLE comments ADD COLUMN parent_id VARCHAR(36) REFERENCES comments (id) ON DELETE CASCADE",
+        "CREATE INDEX IF NOT EXISTS ix_comments_parent ON comments (parent_id)",
+    ]),
+    ("comments", "is_deleted", [  # Komen utama yang dihapus tapi balasannya tetap ada
+        "ALTER TABLE comments ADD COLUMN is_deleted BOOLEAN NOT NULL DEFAULT 0",
+    ]),
 ]
 
 

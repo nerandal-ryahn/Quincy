@@ -168,9 +168,13 @@ Satu bab punya 1-20 baris (dijaga oleh validasi aplikasi).
 | `content` | teks | 1-500 karakter |
 | `created_at` | waktu | UTC |
 
-Index: (`work_id`, `created_at`), (`chapter_id`, `created_at`).
+Index: (`work_id`, `created_at`), (`chapter_id`, `created_at`), (`parent_id`).
 
-Kolom `chapter_id` ditambahkan setelah MVP. Database lama yang belum punya kolom ini ditambahkan otomatis saat aplikasi dijalankan (`add_missing_columns` di `app/__init__.py`), jadi data lama tidak hilang.
+Kolom balasan (setelah MVP):
+- `parent_id` (teks, boleh kosong): foreign key ke `comments.id`, hapus berantai. Kosong = komen utama; terisi = balasan untuk komen utama itu (selalu komen utama, balasan hanya satu tingkat).
+- `is_deleted` (boolean, default false): true = komen utama yang dihapus padahal punya balasan; isinya dikosongkan dan tampil "Comment ini sudah dihapus".
+
+Kolom `chapter_id`, `parent_id`, dan `is_deleted` ditambahkan setelah MVP. Database lama yang belum punya kolom ini ditambahkan otomatis saat aplikasi dijalankan (`add_missing_columns` di `app/__init__.py`), jadi data lama tidak hilang.
 
 ### `likes`
 | Kolom | Tipe | Aturan |

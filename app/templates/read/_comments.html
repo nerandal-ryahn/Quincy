@@ -1,8 +1,56 @@
 {# Daftar dan formulir Comment. Dipakai halaman karya (_interactions.html) dan halaman baca bab (chapter.html). #}
 {# Butuh: comments, comment_action (URL kirim), page_url (URL halaman ini), comment_text, comment_error, retry. #}
-{% from "_users.html" import user_link %}
+{% from "_users.html" import avatar_image, user_link %}
 {# Semua user yang login bisa Comment, termasuk Admin #}
 {% set can_interact = g.user %}
+
+{# Satu Comment: foto profil bulat di kiri atas, di kanannya username (tanpa @) + waktu, lalu isi, Balas, dan Delete.
+   Dipakai untuk komen utama dan balasan. #}
+{% macro comment_body(comment) %}
+  <div class="comment-body" id="comment-{{ comment.id }}">
+    {% if comment.is_deleted %}
+      <span class="comment-avatar" aria-hidden="true">{{ avatar_image({'avatar_url': None}) }}</span>
+      <div class="comment-main"><p class="comment-content muted comment-deleted">Comment ini sudah dihapus.</p></div>
+    {% else %}
+      {# aria-hidden + tabindex -1: foto hanya hiasan, link Profile yang dibaca ada di username #}
+      <a class="comment-avatar" href="{{ url_for('auth.user_profile', username=comment.user.username) }}"
+         aria-hidden="true" tabindex="-1">{{ avatar_image(comment.user) }}</a>
+      <div class="comment-main">
+        <div class="comment-header">
+          <strong>{{ user_link(comment.user) }}</strong>
+          <span class="muted">{{ comment.created_at | time_ago }}</span>
+        </div>
+        <p class="comment-content">{{ comment.content }}</p>
+        <div class="comment-actions">
+          {% if g.user %}
+            {# Form balasan dibuka-tutup dengan <details>, tanpa JavaScript #}
+            <details class="reply-box">
+              <summary class="btn btn-secondary btn-small">Balas</summary>
+              <form class="form reply-form" method="post" action="{{ url_for('interactions.reply_comment', comment_id=comment.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label class="visually-hidden" for="reply-{{ comment.id }}">Balas Comment {{ comment.user.username }}</label>
+                <textarea id="reply-{{ comment.id }}" name="content" rows="3" maxlength="500" required
+                          placeholder="Tulis balasan untuk {{ comment.user.username }}..."></textarea>
+                <button type="submit" class="btn btn-primary btn-small">Balas</button>
+              </form>
+            </details>
+          {% else %}
+            <a class="btn btn-secondary btn-small" href="{{ url_for('auth.login', next=page_url) }}">Balas</a>
+          {% endif %}
+          {% if g.user and (g.user.id == comment.user_id or g.user.role.name == 'ADMIN') %}
+            {# Tanpa JavaScript form ini langsung terkirim; dengan JavaScript muncul dialog Confirm dulu. #}
+            <form class="delete-comment-form" method="post" action="{{ url_for('interactions.delete_comment', comment_id=comment.id) }}"
+                  data-confirm-title="Delete comment"
+                  data-confirm-message="Yakin ingin Delete comment ini? Comment yang sudah dihapus tidak bisa dikembalikan.{{ ' Balasan di bawahnya tetap tampil.' if comment.replies }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-secondary btn-small">Delete</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+{% endmacro %}
 
 <section class="work-section" id="comments">
   <h2>Comment ({{ comments.total }})</h2>
@@ -10,7 +58,7 @@
   {% if can_interact %}
     <form class="form comment-form" method="post" action="{{ comment_action }}" novalidate>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <label for="comment-content">Tulis Comment sebagai @{{ g.user.username }}</label>
+      <label for="comment-content">Tulis Comment sebagai {{ g.user.username }}</label>
       <textarea id="comment-content" name="content" rows="4" maxlength="500"
                 placeholder="Tulis komentarmu di sini..." data-counter="comment-counter">{{ comment_text }}</textarea>
       <p class="hint" id="comment-counter" aria-live="polite">{{ comment_text | length }} / 500</p>
@@ -28,19 +76,12 @@
     <ul class="comment-list">
       {% for comment in comments.items %}
         <li class="comment">
-          <div class="comment-header">
-            <strong>{{ user_link(comment.user, '@') }}</strong>
-            <span class="muted">{{ comment.created_at | time_ago }}</span>
-          </div>
-          <p class="comment-content">{{ comment.content }}</p>
-          {% if g.user and (g.user.id == comment.user_id or g.user.role.name == 'ADMIN') %}
-            {# Tanpa JavaScript form ini langsung terkirim; dengan JavaScript muncul dialog Confirm dulu. #}
-            <form class="delete-comment-form" method="post" action="{{ url_for('interactions.delete_comment', comment_id=comment.id) }}"
-                  data-confirm-title="Delete comment"
-                  data-confirm-message="Yakin ingin Delete comment ini? Comment yang sudah dihapus tidak bisa dikembalikan.">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn btn-secondary btn-small">Delete</button>
-            </form>
+          {{ comment_body(comment) }}
+          {% if comment.replies %}
+            {# Balasan satu tingkat, terlama di atas, menjorok ke kanan #}
+            <ul class="reply-list" aria-label="Balasan untuk {{ 'Comment yang dihapus' if comment.is_deleted else comment.user.username }}">
+              {% for reply in comment.replies %}<li>{{ comment_body(reply) }}</li>{% endfor %}
+            </ul>
           {% endif %}
         </li>
       {% endfor %}

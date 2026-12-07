@@ -165,19 +165,30 @@ class Comment(db.Model):
     __table_args__ = (
         db.Index("ix_comments_work_created", "work_id", "created_at"),
         db.Index("ix_comments_chapter_created", "chapter_id", "created_at"),
+        db.Index("ix_comments_parent", "parent_id"),
     )
 
     id = db.Column(db.String(36), primary_key=True, default=new_id)
     work_id = db.Column(db.String(36), db.ForeignKey("works.id", ondelete="CASCADE"), nullable=False)
     # Kosong = Comment untuk karya, terisi = Comment untuk bab itu (work_id tetap diisi komiknya).
     chapter_id = db.Column(db.String(36), db.ForeignKey("chapters.id", ondelete="CASCADE"))
+    # Kosong = komen utama, terisi = balasan untuk komen utama itu. Balasan hanya satu tingkat:
+    # membalas sebuah balasan tetap menunjuk ke komen utamanya (business-rules.md bagian 5).
+    parent_id = db.Column(db.String(36), db.ForeignKey("comments.id", ondelete="CASCADE"))
     user_id = db.Column(db.String(36), db.ForeignKey("users.id"), nullable=False)
     content = db.Column(db.String(500), nullable=False)
+    # True = komen utama yang dihapus padahal punya balasan: tampil "Comment ini sudah dihapus", balasannya tetap ada.
+    is_deleted = db.Column(db.Boolean, nullable=False, default=False)
     created_at = db.Column(db.DateTime, nullable=False, default=utc_now)
 
     work = db.relationship("Work", back_populates="comments")
     chapter = db.relationship("Chapter", back_populates="comments")
     user = db.relationship("User")
+    parent = db.relationship("Comment", remote_side="Comment.id", back_populates="replies")
+    # Balasan terlama di atas, seperti percakapan. cascade: Delete karya menghapus balasan sebelum komen utamanya.
+    replies = db.relationship(
+        "Comment", back_populates="parent", cascade="all, delete-orphan", order_by="Comment.created_at"
+    )
 
 
 class Like(db.Model):

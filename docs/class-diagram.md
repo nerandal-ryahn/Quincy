@@ -82,6 +82,7 @@ classDiagram
     class Comment {
         id : UUID
         content : String
+        is_deleted : Boolean
         created_at : DateTime
     }
 
@@ -108,6 +109,7 @@ classDiagram
     User "1" --> "0..*" Comment : writes
     Work "1" *-- "0..*" Comment : has
     Chapter "1" *-- "0..*" Comment : has
+    Comment "1" *-- "0..*" Comment : replies
     User "1" --> "0..*" Like : gives
     Work "1" *-- "0..*" Like : receives
     User "1" --> "0..*" Report : submits
@@ -153,7 +155,8 @@ classDiagram
 - `Like` menempel ke `Work` (komik, novel, atau ilustrasi), bukan ke `Chapter`.
 - `Comment` selalu menempel ke `Work`. Kalau Comment ditulis di halaman baca bab, ia juga menempel ke `Chapter` itu (`chapter` terisi); Comment untuk karya `chapter`-nya kosong.
 - Satu pengguna hanya boleh punya **satu** `Like` per `Work` (unik pada pasangan pengguna dan karya). Like bisa dibatalkan (Unlike) dengan menghapus barisnya.
-- `Comment.content` berupa teks biasa, 1-500 karakter, tanpa balasan.
+- `Comment.content` berupa teks biasa, 1-500 karakter.
+- Balasan (setelah MVP): `Comment.parent` menunjuk komen utama; balasan hanya satu tingkat (parent selalu komen utama). `Comment.is_deleted` = komen utama yang dihapus padahal punya balasan (isinya dikosongkan, balasannya tetap).
 - File gambar (sampul, gambar bab, gambar ilustrasi) hanya PNG, JPG, JPEG.
 - Kardinalitas berlaku untuk karya yang sudah dipublikasikan.
 - ID bertipe UUID. SQLite tidak punya tipe UUID, jadi simpan sebagai teks.
@@ -162,7 +165,7 @@ classDiagram
 - `Notification` (keputusan pemilik setelah MVP): untuk pemilik karya (`recipient`) dari pelaku Like/Comment (`actor`). Salah satu dari `like` atau `comment` terisi. Semua foreign key-nya ON DELETE CASCADE, jadi Unlike, Delete comment, Delete karya, atau hapus akun ikut menghapus notifikasinya.
 - `Bookmark`: user menyimpan `Work`; `chapter` terisi kalau yang disimpan satu bab. `ReadingHistory`: satu baris per pasangan user + bab (unik), `read_at` diperbarui saat bab dibuka lagi.
 - `User.last_active_at`: terakhir membuka halaman saat login (dicatat paling sering 5 menit sekali).
-- Fitur di luar MVP (Fav, balasan Comment, Like pada Comment) tidak ada di model ini.
+- Fitur di luar MVP (Fav, Like pada Comment) tidak ada di model ini.
 
 ## ASUMSI (belum dikonfirmasi pemilik, ubah kalau salah)
 1. `User.role` disimpan di database (READER, UPLOADER, ADMIN). Guest tidak disimpan.
